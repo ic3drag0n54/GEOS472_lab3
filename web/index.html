@@ -1,0 +1,1111 @@
+<title>Vancouver Runoff Tracer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: full-height app. Map plate on the left, a field-notebook panel on the right; stacks on phones.
+   Accent = fluorescein, the green dye crews pour into drains to trace where they go. */
+:root{
+  --bg:#f3f5f4; --panel:#ffffff; --ink:#18221f; --muted:#5b6964; --rule:#d9e0dd;
+  --water:#dcedf4; --park:#d4f53c; --drop:#0a9bf5; --land-lo:#8f9c94; --land-hi:#f4f2ea; --nodata:#dfe3e1;
+  --dye:#0d9d4f;
+  --storm:#2f6fd0; --sanitary:#c98a12; --combined:#8b4fc4; --gap:#3d4a46;
+  --dry:#007a80; --wet:#d02f6a; --warn-bg:#fde8ef; --ok-bg:#e3f4ea; --chip:#eef2f0;
+  --font-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-head:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1514; --panel:#151d1b; --ink:#e4ebe8; --muted:#93a39d; --rule:#2a3532;
+  --water:#2c4d63; --park:#d4f53c; --drop:#4cc3ff; --land-lo:#1c2422; --land-hi:#7d8a84; --nodata:#222a28;
+  --dye:#4ff08e;
+  --storm:#6aa2ff; --sanitary:#e4ab3c; --combined:#b98cf0; --gap:#dfe7e4;
+  --dry:#3fd0d0; --wet:#ff5d97; --warn-bg:#3a1a27; --ok-bg:#163126; --chip:#1f2a27; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1514; --panel:#151d1b; --ink:#e4ebe8; --muted:#93a39d; --rule:#2a3532;
+  --water:#2c4d63; --park:#d4f53c; --drop:#4cc3ff; --land-lo:#1c2422; --land-hi:#7d8a84; --nodata:#222a28;
+  --dye:#4ff08e;
+  --storm:#6aa2ff; --sanitary:#e4ab3c; --combined:#b98cf0; --gap:#dfe7e4;
+  --dry:#3fd0d0; --wet:#ff5d97; --warn-bg:#3a1a27; --ok-bg:#163126; --chip:#1f2a27; color-scheme:dark}
+
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:14px;line-height:1.5}
+.app{height:100%;display:flex;min-height:0}
+.mapwrap{position:relative;flex:1;min-width:0;background:var(--water);overflow:hidden;touch-action:none}
+canvas#map{display:block;width:100%;height:100%;cursor:crosshair}
+.panel{width:400px;max-width:100%;flex:none;background:var(--panel);border-left:1px solid var(--rule);
+  overflow-y:auto;padding-block:20px 28px;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:22px}
+@media (max-width:820px){
+  .app{flex-direction:column}
+  .mapwrap{flex:none;height:62vh}
+  .panel{width:auto;border-left:0;border-top:1px solid var(--rule);overflow:visible}
+  html,body{height:auto}
+}
+h1{font-family:var(--font-head);font-weight:600;font-size:26px;line-height:1.1;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h2{font-family:var(--font-head);font-weight:600;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+p{margin:0}
+.lede{color:var(--muted);margin-top:6px;max-width:60ch}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+section{display:flex;flex-direction:column;min-width:0}
+
+/* map overlays */
+.mapctl{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:6px}
+.mapctl button{width:36px;height:36px;border-radius:8px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);font:500 18px var(--font-mono);cursor:pointer}
+.mapctl button:focus-visible,.seg button:focus-visible,.toggle:focus-within,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--dye);outline-offset:2px}
+.readout{position:absolute;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--panel) 88%,transparent);
+  border:1px solid var(--rule);border-radius:6px;padding:4px 8px;font:12px var(--font-mono);color:var(--muted);pointer-events:none}
+.scalebar{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));font:11px var(--font-mono);color:var(--ink);pointer-events:none;text-align:right}
+.scalebar i{display:block;height:5px;border:1.5px solid var(--ink);border-top:0;margin-top:2px}
+.loading{position:absolute;inset:0;display:grid;place-items:center;font:13px var(--font-mono);color:var(--ink);background:var(--water)}
+.search{position:absolute;left:calc(12px + env(safe-area-inset-left,0px));top:calc(12px + env(safe-area-inset-top,0px));width:min(340px,calc(100% - 72px));z-index:2}
+.search form{display:flex;background:var(--panel);border:1px solid var(--rule);border-radius:8px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.search form:focus-within{outline:2px solid var(--dye);outline-offset:1px}
+.search input{flex:1;min-width:0;border:0;outline:0!important;background:transparent;color:var(--ink);font:16px var(--font-body);padding:9px 12px}
+.search input::placeholder{color:var(--muted);opacity:1}
+.search form button{border:0;border-left:1px solid var(--rule);background:transparent;color:var(--ink);font:600 13px var(--font-body);padding:0 14px;cursor:pointer}
+.search form button:focus-visible{outline:2px solid var(--dye);outline-offset:-3px}
+.search ul{list-style:none;margin:4px 0 0;padding:4px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.search li{display:flex;justify-content:space-between;gap:10px;padding:7px 9px;border-radius:5px;font-size:14px;cursor:pointer}
+.search li span{color:var(--muted);font-size:12px;align-self:center}
+.search li[aria-selected="true"],.search li:hover{background:var(--chip)}
+.hint{width:fit-content;margin-top:6px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:5px 10px;font-size:12px;color:var(--muted)}
+.hint.err{color:var(--ink);background:var(--warn-bg)}
+
+/* result */
+.dest{font-family:var(--font-head);font-size:21px;font-weight:600;line-height:1.2;text-wrap:balance}
+.dest small{display:block;font:500 12px var(--font-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;padding:2px 9px;border-radius:999px;background:var(--chip);color:var(--ink);border:1px solid var(--rule)}
+.chip b{font-weight:600}
+.routes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.route{border:1px solid var(--rule);border-radius:8px;padding:10px;min-width:0;background:var(--panel);font:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;align-items:stretch}
+.route:hover{background:var(--chip)}
+.route:focus-visible{outline:2px solid var(--dye);outline-offset:2px}
+.route[aria-pressed="true"]{border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor}
+.route.dry{color:var(--dry)} .route.wet{color:var(--wet)}
+.route .lbl{font-size:15px;font-weight:600;display:flex;justify-content:space-between;gap:6px}
+.route .lbl span{font:12px var(--font-mono);align-self:center}
+.route .to{color:var(--ink);font-size:13px;margin-top:3px;line-height:1.35}
+.route .km{color:var(--muted);font:12px var(--font-mono);margin-top:4px}
+ol.steps{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:0}
+ol.steps li{display:grid;grid-template-columns:24px 1fr auto;gap:10px;align-items:start;padding:7px 0;border-top:1px solid var(--rule)}
+ol.steps li:first-child{border-top:0}
+.sw{width:22px;height:6px;border-radius:3px;margin-top:8px;justify-self:center}
+.sw.gap{height:0;border-radius:0;background:none!important;border-top:5px dotted var(--gap)}
+.sw.other{height:0;border-radius:0;background:none!important;border-top:3px dashed var(--muted)}
+.sw.spot{width:13px;height:13px;border-radius:50%;margin-top:4px}
+.sw.square{width:12px;height:12px;border-radius:2px;margin-top:4px}
+.sw.basin{width:11px;height:11px;border-radius:0;margin-top:5px;background:var(--panel);border:2px solid var(--dye)}
+.from{font-size:13px;color:var(--muted);margin-bottom:10px}
+.from b{color:var(--ink);font-weight:600}
+.keyhead{font-size:13px;font-weight:600}
+.steps .d{font:12px var(--font-mono);color:var(--muted);white-space:nowrap;padding-top:2px}
+/* marks under the rain slider; 16px is the slider thumb's width */
+.marks{position:relative;height:30px;font-size:11px;line-height:1.25;color:var(--muted)}
+.marks span{position:absolute;left:calc(8px + (100% - 16px) * var(--at) / 80);transform:translateX(-50%);text-align:center;white-space:nowrap}
+.marks b{display:block;font:500 11px var(--font-mono);color:var(--ink)}
+.surfnote{font-size:12px;color:var(--muted);margin-top:6px}
+.surfnote b{color:var(--ink);font-weight:600}
+.freq{font-size:14px;margin-top:2px}
+.typical{font-size:13px;background:var(--chip);border-radius:8px;padding:10px 12px;margin-bottom:14px;display:flex;flex-direction:column;gap:5px}
+.note{font-size:12px;color:var(--muted);margin-top:10px}
+.flag{font-size:12px;border-radius:6px;padding:6px 9px;margin-top:10px;background:var(--warn-bg)}
+
+/* controls */
+.ctl{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.ctl label,.ctl .lab{font-size:13px;font-weight:500;display:flex;justify-content:space-between;gap:8px}
+.ctl label output{font:500 13px var(--font-mono);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--dye)}
+.seg{display:flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.seg button{flex:1;border:0;background:transparent;color:var(--ink);font:500 12.5px var(--font-body);padding:7px 4px;cursor:pointer;border-left:1px solid var(--rule)}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.status{border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.45}
+.status.wet{background:var(--warn-bg)} .status.dry{background:var(--ok-bg)}
+.status b{font-weight:600}
+table.load{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+table.load td{padding:5px 0;border-top:1px solid var(--rule)}
+table.load td:last-child{text-align:right;font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.threshold{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.threshold input{width:64px;font:13px var(--font-mono);padding:3px 6px;border:1px solid var(--rule);border-radius:6px;background:var(--panel);color:var(--ink)}
+
+.toggles{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+.toggle{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;border-radius:4px}
+.toggle input{accent-color:var(--dye);margin:0}
+.key{width:18px;height:0;border-top:3px solid;flex:none}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;border:2px solid var(--panel);box-shadow:0 0 0 1px var(--ink)}
+.modeSwitch{display:flex;align-items:center;gap:10px;font-size:13px;margin-top:12px}
+details{border-top:1px solid var(--rule);padding-top:12px}
+summary{cursor:pointer;font-family:var(--font-head);font-weight:600;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+details .body{font-size:13px;color:var(--ink);display:flex;flex-direction:column;gap:8px;margin-top:10px;max-width:62ch}
+details .body ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="app">
+  <div class="mapwrap" id="mapwrap">
+    <canvas id="map" aria-label="Map of Vancouver. Click on land to trace where runoff goes." role="img"></canvas>
+    <div class="search" id="search">
+      <form id="addrForm" autocomplete="off">
+        <input id="addr" type="text" placeholder="Enter a Vancouver address" aria-label="Enter a Vancouver address" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="addrList" aria-describedby="hint" autocapitalize="words" spellcheck="false">
+        <button type="submit">Trace</button>
+      </form>
+      <ul id="addrList" role="listbox" aria-label="Matching addresses" hidden></ul>
+      <div class="hint" id="hint" role="status">or click anywhere on land</div>
+    </div>
+    <div class="mapctl">
+      <button id="zin" aria-label="Zoom in">+</button>
+      <button id="zout" aria-label="Zoom out">−</button>
+      <button id="zfit" aria-label="Show whole city" title="Whole city">⌂</button>
+    </div>
+    <div class="readout" id="readout">UTM 10N</div>
+    <div class="scalebar" id="scalebar"><span id="scaletxt">1 km</span><i id="scaleline" style="width:80px"></i></div>
+    <div class="loading" id="loading">Loading elevation and sewer data…</div>
+  </div>
+
+  <aside class="panel">
+    <header>
+      <h1>Vancouver Runoff Tracer</h1>
+      <p class="lede">Enter an address or click the map to follow its rainwater downhill into a catch basin, through the city's sewers, and out to the ocean or the treatment plant.</p>
+      <label class="modeSwitch toggle"><input type="checkbox" id="surfaceOnly"> Surface only: ignore catch basins and pipes</label>
+    </header>
+
+    <section id="result" aria-live="polite"></section>
+
+    <section>
+      <h2>How hard is it raining?</h2>
+      <div class="routes" role="group" aria-label="Rain strength">
+        <button class="route dry" id="btnLight" aria-pressed="false"></button>
+        <button class="route wet" id="btnHeavy" aria-pressed="true"></button>
+      </div>
+      <div class="ctl">
+        <label for="rain">Rain in one day <output id="rainOut" class="mono">25 mm</output></label>
+        <input type="range" id="rain" min="0" max="80" step="1" value="25">
+        <div class="marks" id="marks" aria-hidden="true"></div>
+        <div class="freq" id="rainFreq"></div>
+      </div>
+      <div class="typical" id="typical"></div>
+      <div class="ctl" style="margin-bottom:0">
+        <span class="lab" id="surfLab">Where the rain lands</span>
+        <div class="seg" role="group" aria-labelledby="surfLab" id="surface">
+          <button data-s="hard" aria-pressed="true">Road or roof</button>
+          <button data-s="lawn" aria-pressed="false">Lawn or garden</button>
+          <button data-s="park" aria-pressed="false">Park or forest</button>
+        </div>
+        <p class="surfnote" id="surfNote" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section id="key"></section>
+
+    <section>
+      <h2>Runoff and pollution</h2>
+      <div id="rainResult"></div>
+      <div class="threshold" style="margin-top:12px"><label for="csoT">Assumed rain that makes combined sewers overflow</label><input id="csoT" type="number" min="1" max="80" value="15"> mm</div>
+    </section>
+
+    <section>
+      <h2>Map layers</h2>
+      <div class="toggles">
+        <label class="toggle" style="grid-column:1/-1"><input type="checkbox" id="lySat" checked>Satellite photo (off: elevation shading only)</label>
+        <label class="toggle" style="grid-column:1/-1"><input type="checkbox" id="lyPark" checked><span class="key" style="border-color:var(--park);border-top-width:2px;filter:drop-shadow(0 0 1px rgba(0,0,0,.6))"></span>City parks (choose "Park or forest" automatically)</label>
+        <label class="toggle"><input type="checkbox" id="lyStorm" checked><span class="key" style="border-color:var(--storm)"></span>Storm sewers</label>
+        <label class="toggle"><input type="checkbox" id="lyComb" checked><span class="key" style="border-color:var(--combined)"></span>Combined sewers</label>
+        <label class="toggle"><input type="checkbox" id="lySan"><span class="key" style="border-color:var(--sanitary)"></span>Sanitary sewers</label>
+        <label class="toggle"><input type="checkbox" id="lyBasin" checked><span class="dot" style="background:var(--muted);box-shadow:none;width:6px;height:6px;border:0"></span>Catch basins</label>
+        <label class="toggle"><input type="checkbox" id="lyOut" checked><span class="dot" style="background:var(--storm)"></span>Storm outfalls</label>
+        <label class="toggle"><input type="checkbox" id="lyCso" checked><span class="dot" style="background:var(--wet)"></span>Overflow points</label>
+      </div>
+    </section>
+
+    <details>
+      <summary>How this works</summary>
+      <div class="body">
+        <p><b>Over the ground.</b> The 2013 City of Vancouver LiDAR DEM (0.5 m) was averaged to 5 m cells. Hollows were filled with a priority-flood algorithm, and each cell points to its steepest downhill neighbour (D8). Water follows those pointers until it passes within 12 m of a catch basin.</p>
+        <p><b>Background.</b> Sentinel-2 satellite image from 31 May 2026 (10 m pixels), shaded with the DEM so hills stand out. It is only a backdrop and doesn't affect the routes. Contains modified Copernicus Sentinel data 2026.</p>
+        <p><b>Through the pipes.</b> 41,593 city and Metro Vancouver pipe segments were joined into one network. The data doesn't record which way water flows, so direction is inferred: pipes are assumed to run downhill toward an outlet, using a least-cost search with penalties for uphill runs and unlikely pipe types.</p>
+        <p><b>Combined sewers</b> carry stormwater and sewage together. In dry weather and light rain they flow to the Iona Island Wastewater Treatment Plant. In heavy rain they overflow untreated at combined sewer overflow (CSO) points. Overflow points marked "modelled" are where combined pipes come close to the shore, not surveyed structures.</p>
+        <p><b>Address search</b> uses the city's list of property addresses, stored with this page, so what you type isn't sent anywhere. The trace starts at the middle of the property. The list has each property's main address only, so some units and secondary addresses fall back to the nearest number on the same street.</p>
+        <p><b>Typical rain</b> comes from Environment and Climate Change Canada's daily records for Vancouver International Airport, October to March, 2014 to 2025. Amounts include melted snow. Other parts of the city can be wetter than the airport.</p>
+        <p><b>Parks.</b> City of Vancouver park boundaries (urban plazas left out, because they're paved). Clicking inside one sets the surface to park or forest; you can still change it.</p>
+        <p><b>No line on the map</b> means the chosen surface absorbs or holds all of the chosen rain, so nothing runs off.</p>
+        <p><b>Runoff and pollution</b> use the SCS curve-number method for runoff. Pollutant loads use typical concentrations reported for urban stormwater and CSOs. All numbers are estimates, meant to show orders of magnitude.</p>
+        <ul>
+          <li>Speeds: 0.3 m/s over the ground, 1 m/s in pipes.</li>
+          <li>Curve numbers: road or roof 98, lawn 80, park or forest 70.</li>
+          <li>Data: City of Vancouver Open Data (DEM 2013, sewer mains, catch basins, shoreline 2002, property addresses); Metro Vancouver trunk mains.</li>
+        </ul>
+        <p>Built for GEOS 472 Lab 3. Full method and decision log: <span class="mono">docs/DECISIONS.md</span>.</p>
+      </div>
+    </details>
+  </aside>
+</div>
+
+<script>
+(() => {
+"use strict";
+// ---------- model constants (docs/DECISIONS.md D16) ----------
+const CAPTURE_M = 12;           // overland water is captured by a catch basin within this distance
+const V_OVER = 0.3, V_PIPE = 1.0;  // m/s
+const CN = {hard: 98, lawn: 80, park: 70};
+const SURF_NAME = {hard: "road or roof", lawn: "lawn or garden", park: "park or forest"};
+const PATCH_M2 = 100;
+// typical event-mean concentrations (order of magnitude): urban stormwater vs. combined sewer overflow
+const EMC = {
+  storm: {tss: 60, zn: 0.12, cu: 0.015, bact: 1e4},   // mg/L, mg/L, mg/L, fecal coliform per 100 mL
+  cso:   {tss: 150, zn: 0.15, cu: 0.03, bact: 1e6},
+};
+const DR = [-1,-1,0,1,1,1,0,-1], DC = [0,1,1,1,0,-1,-1,-1];
+const TYPE_NAME = ["Storm sewer", "Sanitary sewer", "Combined sewer", "Data gap (bridged)"];
+const PART_TEXT = {ground: "Over the ground", 0: "Storm sewer (rain only)", 1: "Sanitary sewer (sewage)", 2: "Combined sewer (rain + sewage)", 3: "Gap in the sewer data (bridged)"};
+const PART_VAR = {ground: "--dye", 0: "--storm", 1: "--sanitary", 2: "--combined", 3: "--gap"};
+
+// ---------- state ----------
+let G, flow, elev, net, basins, pipes, places, relief, rainStats, satellite, ubc, parks, parkPath;
+let reliefLayer = null, hillLayer = null, ubcLayer = null, ubcHill = null, ubcData = null;   // hillLayer: plain DEM shading, only when the photo is on
+const view = {cx: 0, cy: 0, k: 0.05};
+const ui = {rain: 25, surface: "hard", ownSurface: "hard", autoSurface: false, csoT: 15, surfaceOnly: false};
+let trace = null;
+const layers = {park: true, sat: true, storm: true, comb: true, san: false, basin: true, out: true, cso: true};
+const $ = id => document.getElementById(id);
+const canvas = $("map"), ctx = canvas.getContext("2d");
+
+// ---------- loading ----------
+function loadImage(url) {
+  return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error(url)); i.src = url; });
+}
+// read a lossless PNG back into its raw pixel bytes (RGBA)
+async function pixels(url) {
+  const img = await loadImage(url);
+  const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+  const x = c.getContext("2d", {willReadFrequently: true, colorSpace: "srgb"});
+  x.drawImage(img, 0, 0);
+  return x.getImageData(0, 0, img.width, img.height).data;
+}
+const json = url => fetch(url).then(r => { if (!r.ok) throw new Error(url + " " + r.status); return r.json(); });
+async function load() {
+  const [g, f, e, n, b, p, pl, img, rs, sat, ub, pk] = await Promise.all([
+    json("data/grid.json"), pixels("data/flow.png"), pixels("data/elev.png"),
+    json("data/network.json"), json("data/basins.json"), json("data/pipes.json"), json("data/places.json"),
+    loadImage("data/relief.png"), json("data/rain.json"),
+    loadImage("data/satellite.jpg").catch(() => null), loadImage("data/ubc.png"), json("data/parks.json"),      // the map still works without the photo
+  ]);
+  G = g; net = n; basins = b; pipes = p; places = pl; relief = img; rainStats = rs; satellite = sat; ubc = ub; parks = pk;
+  flow = new Uint8Array(f.length / 4);
+  for (let i = 0; i < flow.length; i++) flow[i] = f[i * 4];
+  elev = new Int16Array(e.length / 4);       // decimetres; -32768 = no data
+  for (let i = 0; i < elev.length; i++) { const v = e[i * 4] * 256 + e[i * 4 + 1]; elev[i] = v === 0 ? -32768 : v - 10000; }
+  prepare();
+}
+
+// ---------- derived structures ----------
+let outletAt, basinHash, pipePaths, outletList;
+const HB = 25; // basin hash bucket, m
+function prepare() {
+  outletAt = new Map();
+  outletList = net.outlets.map(([node, kind, water]) => {
+    const o = {node, kind, water, x: net.x[node] / 10, y: net.y[node] / 10};
+    outletAt.set(node, o); return o;
+  });
+  basinHash = new Map();
+  for (let i = 0; i < basins.x.length; i++) {
+    const key = Math.floor(basins.x[i] / 10 / HB) + "," + Math.floor(basins.y[i] / 10 / HB);
+    (basinHash.get(key) || basinHash.set(key, []).get(key)).push(i);
+  }
+  pipePaths = {0: new Path2D(), 1: new Path2D(), 2: new Path2D(), t0: new Path2D(), t1: new Path2D(), t2: new Path2D()};
+  pipes.edges.forEach(([ty, trunk, c]) => {
+    if (ty === 3) return;
+    const p = pipePaths[trunk ? "t" + ty : ty];
+    p.moveTo(c[0] / 10, c[1] / 10);
+    for (let i = 2; i < c.length; i += 2) p.lineTo(c[i] / 10, c[i + 1] / 10);
+  });
+  // parks: one outline path for drawing, plus a bounding box per park for quick point tests
+  parkPath = new Path2D();
+  parks = parks.map(([name, rings]) => {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const ring of rings) {
+      parkPath.moveTo(ring[0], ring[1]);
+      for (let i = 0; i < ring.length; i += 2) {
+        parkPath.lineTo(ring[i], ring[i + 1]);
+        x0 = Math.min(x0, ring[i]); x1 = Math.max(x1, ring[i]); y0 = Math.min(y0, ring[i + 1]); y1 = Math.max(y1, ring[i + 1]);
+      }
+      parkPath.closePath();
+    }
+    return {name, rings, box: [x0, y0, x1, y1]};
+  });
+  buildRelief();
+  fit();
+}
+function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+function hexRGB(h) {
+  h = h.replace("#", ""); if (h.length === 3) h = [...h].map(x => x + x).join("");
+  return [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16));
+}
+const HS_FLAT = Math.SQRT1_2, HS_STRENGTH = 1.5;   // hillshade of level ground is sin(45 degrees)
+function satPixels() {
+  const c = document.createElement("canvas"); c.width = relief.width; c.height = relief.height;
+  const x = c.getContext("2d", {willReadFrequently: true});
+  x.imageSmoothingQuality = "high";
+  x.drawImage(satellite, 0, 0, satellite.width * 2, satellite.height * 2);   // 10 m photo onto the 5 m grid
+  return x.getImageData(0, 0, c.width, c.height).data;
+}
+function buildRelief() {
+  const photo = layers.sat && satellite ? satPixels() : null;
+  hillLayer = photo ? shadedLayer(null) : null;
+  reliefLayer = shadedLayer(photo);
+  ubcLayer = ubcStrip(!!photo); ubcHill = photo ? ubcStrip(false) : null;
+}
+// how strongly the photo is muted, so the routes stand out
+function photoWash() {
+  const dark = hexRGB(cssVar("--panel"))[0] < 128;
+  return dark ? {wash: 0.45, washTo: [16, 24, 24]} : {wash: 0.42, washTo: [255, 255, 255]};
+}
+// colour of flat land where there is no elevation data to shade
+function flatLand() {
+  const lo = hexRGB(cssVar("--land-lo")), hi = hexRGB(cssVar("--land-hi"));
+  return lo.map((v, j) => v + (hi[j] - v) * HS_FLAT);
+}
+// UBC lies west of the DEM grid: photo or flat land colour, with no hill shading
+function ubcStrip(photo) {
+  const c = document.createElement("canvas"); c.width = ubc.width; c.height = ubc.height;
+  const x = c.getContext("2d", {willReadFrequently: true}); x.drawImage(ubc, 0, 0);
+  const d = x.getImageData(0, 0, c.width, c.height), a = d.data, {wash, washTo} = photoWash(), flat = flatLand();
+  if (!ubcData) ubcData = a.slice();
+  for (let i = 0; i < a.length; i += 4) {
+    if (!a[i + 3]) continue;
+    for (let j = 0; j < 3; j++) a[i + j] = photo ? a[i + j] * (1 - wash) + washTo[j] * wash : flat[j];
+  }
+  x.putImageData(d, 0, 0);
+  return c;
+}
+// land or water for points west of the grid; null anywhere else outside it
+function ubcIsLand(x, y) {
+  const c = Math.floor((x - G.x0) / G.cell) + ubc.width, r = Math.floor((G.y0 - y) / G.cell);
+  if (c >= ubc.width || r < 0 || r >= ubc.height) return null;
+  return c >= 0 && ubcData[(r * ubc.width + c) * 4 + 3] > 0;
+}
+function shadedLayer(sat) {
+  const lo = hexRGB(cssVar("--land-lo")), hi = hexRGB(cssVar("--land-hi"));
+  const {wash, washTo} = photoWash(), flat = flatLand();
+  const c = document.createElement("canvas"); c.width = relief.width; c.height = relief.height;
+  const x = c.getContext("2d"); x.drawImage(relief, 0, 0);
+  const d = x.getImageData(0, 0, c.width, c.height), a = d.data;
+  for (let i = 0; i < a.length; i += 4) {
+    const t = a[i] / 255;
+    if (sat) {
+      // satellite colour x DEM hillshade: flat ground (HS_FLAT) keeps its colour, slopes facing away darken
+      const code = flow[i >> 2];
+      if (code === 9) { a[i + 3] = 0; continue; }             // ocean stays the plain water colour
+      const shade = a[i + 3] ? Math.max(0.45, 1 + (t - HS_FLAT) * HS_STRENGTH) : 1;   // land outside the DEM has no shading
+      for (let j = 0; j < 3; j++) a[i + j] = (sat[i + j] * (1 - wash) + washTo[j] * wash) * shade;
+      a[i + 3] = 255; continue;
+    }
+    if (flow[i >> 2] === 0 && !a[i + 3]) { a[i] = flat[0]; a[i + 1] = flat[1]; a[i + 2] = flat[2]; a[i + 3] = 255; continue; }
+    a[i] = lo[0] + (hi[0] - lo[0]) * t; a[i + 1] = lo[1] + (hi[1] - lo[1]) * t; a[i + 2] = lo[2] + (hi[2] - lo[2]) * t;
+  }
+  x.putImageData(d, 0, 0);
+  return c;
+}
+
+// ---------- view ----------
+function size() {
+  const r = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
+  return {w: r.width, h: r.height, dpr};
+}
+function fit() {
+  const {w, h} = size();
+  const W = G.cols * G.cell, H = G.rows * G.cell;
+  const west = G.x0 - ubc.width * G.cell, span = G.x0 + W - west;      // include UBC
+  view.cx = west + span / 2; view.cy = G.y0 - H * 0.52;
+  view.k = Math.min(w / span, h / (H * 0.80));
+  draw();
+}
+function toWorld(px, py) {
+  const r = canvas.getBoundingClientRect();
+  return [view.cx + (px - r.width / 2) / view.k, view.cy - (py - r.height / 2) / view.k];
+}
+function zoomAt(px, py, f) {
+  const [wx, wy] = toWorld(px, py);
+  view.k = Math.max(0.02, Math.min(6, view.k * f));
+  const r = canvas.getBoundingClientRect();
+  view.cx = wx - (px - r.width / 2) / view.k; view.cy = wy + (py - r.height / 2) / view.k;
+  draw();
+}
+
+// ---------- drawing ----------
+let raf = 0;
+function draw() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); }
+function worldTransform(w, h, dpr) {
+  ctx.setTransform(view.k * dpr, 0, 0, -view.k * dpr, (w / 2 - view.cx * view.k) * dpr, (h / 2 + view.cy * view.k) * dpr);
+}
+function render() {
+  if (!G) return;
+  const {w, h, dpr} = size();
+  const k = view.k;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = cssVar("--water"); ctx.fillRect(0, 0, canvas.width, canvas.height);
+  // relief (image rows run north->south, so draw with an unflipped transform)
+  ctx.setTransform(k * dpr, 0, 0, k * dpr, (w / 2 + (G.x0 - view.cx) * k) * dpr, (h / 2 + (view.cy - G.y0) * k) * dpr);
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+  const ubcW = ubc.width * G.cell;       // overlaps the grid by half a cell so no seam shows
+  ctx.drawImage(ubcLayer, -ubcW, 0, ubcW + G.cell / 2, G.rows * G.cell);
+  ctx.drawImage(reliefLayer, 0, 0, G.cols * G.cell, G.rows * G.cell);
+  if (hillLayer) {                       // up close the 10 m photo is only a blur, so let the sharper DEM shading take over
+    ctx.globalAlpha = Math.max(0, Math.min(0.65, (k - 0.15) * 1.3));
+    if (ctx.globalAlpha > 0) {
+      ctx.drawImage(ubcHill, -ubcW, 0, ubcW, G.rows * G.cell);
+      ctx.drawImage(hillLayer, 0, 0, G.cols * G.cell, G.rows * G.cell);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  worldTransform(w, h, dpr);
+  ctx.lineJoin = "round"; ctx.lineCap = "round";
+  if (layers.park) {     // outline only, so the photo underneath is untouched
+    const wpx = Math.min(1.6, 1.1 + k * 1.2);            // hairline when zoomed out, a little bolder up close
+    ctx.globalAlpha = Math.min(0.9, 0.75 + k);
+    ctx.strokeStyle = "rgba(0,0,0,.3)"; ctx.lineWidth = (wpx + 1.2) / k; ctx.stroke(parkPath);
+    ctx.strokeStyle = cssVar("--park"); ctx.lineWidth = wpx / k; ctx.stroke(parkPath);
+    ctx.globalAlpha = 1;
+  }
+  const px = 1 / k;
+  const alpha = Math.min(0.9, 0.25 + k * 1.2);
+  const pipeLayer = (key, color, wpx) => { ctx.strokeStyle = color; ctx.lineWidth = wpx * px; ctx.stroke(pipePaths[key]); };
+  ctx.globalAlpha = trace ? alpha * (layers.sat ? 0.7 : 0.4) : alpha;   // fade the network so the traced route stands out
+  if (layers.san) { pipeLayer(1, cssVar("--sanitary"), 0.8); pipeLayer("t1", cssVar("--sanitary"), 2.2); }
+  if (layers.comb) { pipeLayer(2, cssVar("--combined"), 0.8); pipeLayer("t2", cssVar("--combined"), 2.2); }
+  if (layers.storm) { pipeLayer(0, cssVar("--storm"), 0.8); pipeLayer("t0", cssVar("--storm"), 2.2); }
+  ctx.globalAlpha = 1;
+
+  // catch basins when zoomed in
+  if (layers.basin && k > 0.35) {
+    const [x0, y1] = toWorld(0, 0), [x1, y0] = toWorld(w, h);
+    ctx.fillStyle = cssVar("--muted");
+    const s = Math.max(1.6, Math.min(4, k * 2)) * px;
+    for (let bx = Math.floor(x0 / HB); bx <= Math.floor(x1 / HB); bx++)
+      for (let by = Math.floor(y0 / HB); by <= Math.floor(y1 / HB); by++) {
+        const list = basinHash.get(bx + "," + by); if (!list) continue;
+        for (const i of list) ctx.fillRect(basins.x[i] / 10 - s / 2, basins.y[i] / 10 - s / 2, s, s);
+      }
+  }
+
+  if (trace) drawTrace(px);
+
+  // outlets
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const sc = (x, y) => [w / 2 + (x - view.cx) * k, h / 2 - (y - view.cy) * k];
+  const panel = cssVar("--panel");
+  for (const o of outletList) {
+    const isCso = o.kind === "cso" || o.kind === "cso_model";
+    if (o.kind === "treatment") continue;
+    if (isCso ? !layers.cso : !layers.out) continue;
+    const [sx, sy] = sc(o.x, o.y);
+    if (sx < -10 || sy < -10 || sx > w + 10 || sy > h + 10) continue;
+    ctx.beginPath(); ctx.arc(sx, sy, isCso ? 5 : 3.5, 0, Math.PI * 2);
+    ctx.fillStyle = isCso ? cssVar("--wet") : o.kind === "boundary" ? cssVar("--muted") : cssVar("--storm");
+    ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = panel; ctx.stroke();
+    if (o.kind === "cso_model") { ctx.setLineDash([2, 2]); ctx.strokeStyle = cssVar("--wet"); ctx.beginPath(); ctx.arc(sx, sy, 8, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
+  }
+  // Iona marker
+  {
+    const [sx, sy] = sc(net.iona[0], net.iona[1]);
+    ctx.fillStyle = cssVar("--dry"); ctx.strokeStyle = panel; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.rect(sx - 6, sy - 6, 12, 12); ctx.fill(); ctx.stroke();
+    label("Iona Island WWTP", sx + 10, sy + 4, "left", cssVar("--dry"), 600);
+  }
+  // place labels
+  if (k > 0.05 && k < 1.6) {
+    ctx.globalAlpha = 0.85;
+    const size = k < 0.07 ? 9 : 10, put = [];
+    for (const [name, x, y] of places) {
+      let [sx, sy] = sc(x, y);
+      const half = name.length * size * 0.4;             // rough half width of the text
+      while (put.some(q => Math.abs(q[0] - sx) < q[2] + half && Math.abs(q[1] - sy) < size + 2)) sy += 3;   // slide down off a neighbour's name
+      put.push([sx, sy, half]);
+      label(name.toUpperCase(), sx, sy, "center", cssVar("--ink"), 500, size, 0.12);
+    }
+    ctx.globalAlpha = 1;
+  }
+  { const [sx, sy] = sc(482140, 5456400); label("UBC", sx, sy, "center", cssVar("--ink"), 600, 12, 0.12); }
+  const waters = [["English Bay", 487600, 5459200], ["Burrard Inlet", 494500, 5461200], ["False Creek", 491300, 5457350], ["Fraser River", 492800, 5449700]];
+  for (const [n, x, y] of waters) { const [sx, sy] = sc(x, y); label(n, sx, sy, "center", cssVar("--muted"), 500, 12, 0, true); }
+  if (trace) drawMarkers(sc);
+  scalebar(w);
+}
+function label(t, x, y, align, color, weight = 500, size = 11, track = 0, italic = false) {
+  ctx.font = `${italic ? "italic " : ""}${weight} ${size}px ${cssVar("--font-body") || "sans-serif"}`;
+  ctx.letterSpacing = track ? track + "em" : "0px";
+  ctx.textAlign = align; ctx.lineWidth = 3; ctx.strokeStyle = cssVar("--panel"); ctx.globalAlpha *= 1;
+  ctx.strokeText(t, x, y); ctx.fillStyle = color; ctx.fillText(t, x, y);
+  ctx.letterSpacing = "0px";
+}
+function scalebar(w) {
+  const target = 90 / view.k, steps = [50, 100, 200, 250, 500, 1000, 2000, 2500, 5000];
+  const m = steps.reduce((a, s) => s <= target ? s : a, steps[0]);
+  $("scaleline").style.width = (m * view.k) + "px";
+  $("scaletxt").textContent = m >= 1000 ? (m / 1000) + " km" : m + " m";
+}
+function strokePolyline(pts, color, wpx, px, dash) {
+  if (pts.length < 2) return;
+  ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+  ctx.setLineDash(dash ? dash.map(d => d * px) : []);
+  ctx.strokeStyle = color; ctx.lineWidth = wpx * px; ctx.stroke(); ctx.setLineDash([]);
+}
+// The route is a list of runs {type, pts}; each run is drawn in the colour its type has in the panel's key.
+function drawTrace(px) {
+  if (!trace.path || !runsOff()) return;      // all the rain soaks in: no route to draw
+  const r = activeRoute(), other = inactiveRoute();
+  if (other) {
+    const lines = other.runs.map(s => s.pts).concat(other.iona ? [other.iona] : []);
+    for (const p of lines) strokePolyline(p, cssVar("--panel"), 5, px);
+    for (const p of lines) strokePolyline(p, cssVar("--muted"), 2.2, px, [6, 5]);
+  }
+  const runs = r ? trace.path.concat(r.runs) : trace.path;
+  for (const s of runs) strokePolyline(s.pts, cssVar("--panel"), 9, px);      // casing, so colours read over the basemap
+  if (r && r.iona) strokePolyline(r.iona, cssVar("--panel"), 7, px);
+  for (const s of runs) strokePolyline(s.pts, cssVar(PART_VAR[s.type]), 5, px, s.type === 3 ? [1, 7] : null);
+  if (r && r.iona) strokePolyline(r.iona, cssVar("--dry"), 4, px, [2, 7]);
+}
+// where the active route ends, and the colour of that marker in both the map and the key
+function endPoint() {
+  const r = activeRoute(), runs = r && r.runs.length ? r.runs : trace.path;
+  const pts = runs[runs.length - 1].pts;
+  const kind = r ? (r.outlet ? r.outlet.kind : "gap") : trace.dest ? trace.dest.kind : "surface";
+  const color = kind === "cso" || kind === "cso_model" ? "--wet" : kind === "storm" ? "--storm" : kind === "treatment" ? "--dry" : "--muted";
+  return {at: pts[pts.length - 1], color, kind};
+}
+const DROP = "M0 -25C2.5 -19 8 -14 8 -8A8 8 0 0 1 -8 -8C-8 -14 -2.5 -19 0 -25Z";
+function drawMarkers(sc) {
+  if (!trace.path) return;
+  const flows = runsOff(), end = endPoint();
+  if (flows && end.kind !== "treatment") {      // the Iona square already marks that end
+    const [ex, ey] = sc(end.at[0], end.at[1]);
+    ctx.beginPath(); ctx.arc(ex, ey, 8, 0, Math.PI * 2);
+    ctx.fillStyle = cssVar(end.color); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = cssVar("--panel"); ctx.stroke();
+  }
+  if (trace.basin && flows) {
+    const [bx, by] = sc(trace.basin[0], trace.basin[1]);
+    ctx.fillStyle = cssVar("--panel"); ctx.strokeStyle = cssVar("--dye"); ctx.lineWidth = 2;
+    ctx.fillRect(bx - 4, by - 4, 8, 8); ctx.strokeRect(bx - 4, by - 4, 8, 8);
+  }
+  const [sx, sy] = sc(trace.start[0], trace.start[1]);
+  // raindrop: pointed at the top, with the bottom of the drop touching the traced point
+  ctx.save(); ctx.translate(sx, sy); ctx.scale(0.75, 0.75);
+  const drop = new Path2D(DROP);
+  ctx.lineJoin = "round"; ctx.lineWidth = 4; ctx.strokeStyle = "#fff"; ctx.stroke(drop);
+  ctx.fillStyle = cssVar("--drop"); ctx.fill(drop);
+  ctx.lineWidth = 1.6; ctx.lineCap = "round"; ctx.stroke(new Path2D("M-4.2 -7.5A4.4 4.4 0 0 0 -1 -3.2"));
+  ctx.restore();
+}
+
+// ---------- tracing ----------
+function cellOf(x, y) { return [Math.floor((G.y0 - y) / G.cell), Math.floor((x - G.x0) / G.cell)]; }
+function cellCenter(r, c) { return [G.x0 + (c + 0.5) * G.cell, G.y0 - (r + 0.5) * G.cell]; }
+function elevAt(x, y) {
+  const r = Math.floor((G.y0 - y) / G.elev_cell), c = Math.floor((x - G.x0) / G.elev_cell);
+  if (r < 0 || c < 0 || r >= G.elev_rows || c >= G.elev_cols) return null;
+  const v = elev[r * G.elev_cols + c]; return v === -32768 ? null : v / 10;
+}
+function nearBasin(x, y) {
+  const bx = Math.floor(x / HB), by = Math.floor(y / HB);
+  let best = -1, bd = CAPTURE_M * CAPTURE_M;
+  for (let i = bx - 1; i <= bx + 1; i++) for (let j = by - 1; j <= by + 1; j++) {
+    const list = basinHash.get(i + "," + j); if (!list) continue;
+    for (const b of list) {
+      if (basins.entry[b] < 0) continue;
+      const dx = basins.x[b] / 10 - x, dy = basins.y[b] / 10 - y, d = dx * dx + dy * dy;
+      if (d < bd) { bd = d; best = b; }
+    }
+  }
+  return best;
+}
+function overland(x, y, useBasins) {
+  let [r, c] = cellOf(x, y);
+  const pts = [[x, y]];
+  const seen = new Set();
+  for (let n = 0; n < 60000; n++) {
+    if (r < 0 || c < 0 || r >= G.rows || c >= G.cols) return {pts, end: "burnaby"};
+    const idx = r * G.cols + c, code = flow[idx];
+    if (code === 9) return {pts, end: "ocean"};
+    if (code === 0) {
+      const [cx] = cellCenter(r, c);
+      return {pts, end: cx > G.x0 + G.cols * G.cell - 60 ? "burnaby" : "nodata"};
+    }
+    if (seen.has(idx)) return {pts, end: "stuck"};
+    seen.add(idx);
+    const p = cellCenter(r, c);
+    if (n > 0) pts.push(p);
+    if (useBasins) {
+      const b = nearBasin(p[0], p[1]);
+      if (b >= 0) { pts.push([basins.x[b] / 10, basins.y[b] / 10]); return {pts, end: "basin", basin: b}; }
+    }
+    r += DR[code - 1]; c += DC[code - 1];
+  }
+  return {pts, end: "stuck"};
+}
+function edgePts(k, fromNode) {
+  const c = pipes.edges[k][2], pts = [];
+  for (let i = 0; i < c.length; i += 2) pts.push([c[i] / 10, c[i + 1] / 10]);
+  return net.u[k] === fromNode ? pts : pts.reverse();
+}
+// Follow one routing tree downstream. Stops before the first combined pipe if stopAtCombined.
+function follow(T, node, stopAtCombined) {
+  const next = net[T + "_next"], via = net[T + "_via"];
+  const pts = [[net.x[node] / 10, net.y[node] / 10]], runs = [];
+  let len = 0;
+  const seen = new Set();
+  while (true) {
+    if (seen.has(node)) return {pts, runs, len, end: "gap", node};
+    seen.add(node);
+    const k = via[node];
+    if (stopAtCombined && k >= 0 && net.type[k] === 2) return {pts, runs, len, end: "switch", node};
+    const n = next[node];
+    if (n < 0) return {pts, runs, len, end: outletAt.has(node) ? "outlet" : "gap", node, outlet: outletAt.get(node)};
+    const ep = edgePts(k, node);
+    for (let i = 1; i < ep.length; i++) pts.push(ep[i]);
+    const L = net.len[k], ty = net.type[k];
+    let run = runs[runs.length - 1];         // a new run starts wherever the pipe type changes
+    if (!run || run.type !== ty) { run = {type: ty, len: 0, pts: [ep[0]]}; runs.push(run); }
+    for (let i = 1; i < ep.length; i++) run.pts.push(ep[i]);
+    run.len += L;
+    len += L; node = n;
+  }
+}
+function runTrace(x, y) {
+  const t = {start: [x, y], flags: []};
+  const r0 = cellOf(x, y), code0 = (r0[0] >= 0 && r0[1] >= 0 && r0[0] < G.rows && r0[1] < G.cols) ? flow[r0[0] * G.cols + r0[1]] : 0;
+  if (code0 === 9) { t.water = true; return t; }
+  if (code0 === 0 && ubcIsLand(x, y) === false) { t.water = true; return t; }
+  if (code0 === 0) { t.nodata = true; return t; }
+
+  t.path = [];
+  const o = overland(x, y, !ui.surfaceOnly);
+  const oLen = pathLen(o.pts);
+  t.path.push({type: "ground", pts: o.pts, len: oLen});
+  t.overLen = oLen; t.pipeLen = 0;
+
+  if (o.end !== "basin") return finishOverland(t, o.end);
+  t.basin = o.pts[o.pts.length - 1];
+  let node = basins.entry[o.basin];
+  // short connection from the catch basin to the pipe junction it drains to
+  const joint = [net.x[node] / 10, net.y[node] / 10], link = pathLen([t.basin, joint]);
+  if (link > 0) { t.path.push({type: basins.entry_type[o.basin], pts: [t.basin, joint], len: link}); t.pipeLen += link; }
+  let combinedAt = basins.entry_type[o.basin] === 2 ? node : -1;
+
+  if (combinedAt < 0) {
+    const s = follow("S", node, true);
+    t.path.push(...s.runs);
+    t.pipeLen += s.len;
+    if (s.end === "outlet") {
+      t.dest = s.outlet;
+      const kind = s.outlet.kind;
+      t.headline = kind === "boundary" ? "Leaves Vancouver into Burnaby's storm system" : "Reaches " + s.outlet.water;
+      t.eyebrow = kind === "boundary" ? "Storm pipe continues east" : "Through a storm outfall";
+      t.endText = kind === "boundary" ? "Crosses Boundary Road (data ends)" : "Outfall into " + s.outlet.water;
+      t.system = "storm";
+      return t;
+    }
+    if (s.end === "gap") {
+      t.flags.push("This storm pipe isn't connected to the rest of the sewer data, so the map continues the route over the ground from where the pipe ends. In reality the water almost certainly stays in a pipe, so treat this route as unreliable.");
+      const o2 = overland(s.pts[s.pts.length - 1][0], s.pts[s.pts.length - 1][1], false);
+      t.path.push({type: "ground", pts: o2.pts, len: pathLen(o2.pts)});
+      t.overLen += pathLen(o2.pts);
+      return finishOverland(t, o2.end);
+    }
+    combinedAt = s.node;
+  }
+  // combined sewer: two possible fates
+  t.system = "combined";
+  const dry = follow("T", combinedAt, false), wet = follow("C", combinedAt, false);
+  if (dry.end === "outlet" && dry.outlet.kind === "treatment") dry.iona = [dry.pts[dry.pts.length - 1], net.iona];
+  t.split = {dry, wet};
+  if (dry.end !== "outlet") t.flags.push("The dry-weather route ends at a gap in the sewer data before reaching the treatment plant.");
+  if (wet.end !== "outlet") t.flags.push("No overflow point could be reached from this combined sewer in the data.");
+  return t;
+}
+function finishOverland(t, end) {
+  const names = {ocean: "Runs straight into the ocean", burnaby: "Runs east into Burnaby", nodata: "Leaves the DEM's coverage", stuck: "Comes to rest in a hollow"};
+  t.headline = names[end] || "Overland path";
+  t.eyebrow = ui.surfaceOnly ? "Surface flow only" : t.basin ? "Enters a pipe that ends in the data" : "Never enters a pipe";
+  t.system = "surface";
+  if (end === "ocean") {
+    const p = t.path[t.path.length - 1].pts.slice(-1)[0];
+    t.headline = "Runs over the ground into " + waterNameAt(p[0], p[1]);
+  }
+  t.endText = names[end] || end;
+  return t;
+}
+function waterNameAt(x, y) {
+  // nearest outlet's water body is a good stand-in for "which water is this"
+  let best = null, bd = Infinity;
+  for (const o of outletList) { if (o.kind === "treatment" || o.kind === "boundary") continue; const d = (o.x - x) ** 2 + (o.y - y) ** 2; if (d < bd) { bd = d; best = o; } }
+  return best ? best.water : "the ocean";
+}
+function cap(s) { return s[0].toUpperCase() + s.slice(1); }
+function pathLen(pts) { let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); return L; }
+
+// the park containing a point, or null (even-odd rule over all rings, so holes count as outside)
+function parkAt(x, y) {
+  for (const p of parks) {
+    const [x0, y0, x1, y1] = p.box;
+    if (x < x0 || x > x1 || y < y0 || y > y1) continue;
+    let inside = false;
+    for (const ring of p.rings)
+      for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) {
+        const xi = ring[i], yi = ring[i + 1], xj = ring[j], yj = ring[j + 1];
+        if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+      }
+    if (inside) return p.name;
+  }
+  return null;
+}
+// Start a new trace. Inside a park the surface switches to park or forest (D30); leaving a park restores the user's own choice.
+function setSurface(sf) {
+  ui.surface = sf;
+  for (const x of $("surface").children) x.setAttribute("aria-pressed", x.dataset.s === sf ? "true" : "false");
+}
+function newTrace(x, y, label) {
+  const t = runTrace(x, y); if (label) t.label = label;
+  t.park = !t.water ? parkAt(x, y) : null;
+  if (t.park) { if (!ui.autoSurface) ui.ownSurface = ui.surface; ui.autoSurface = true; setSurface("park"); }
+  else if (ui.autoSurface) { ui.autoSurface = false; setSurface(ui.ownSurface); }
+  $("surfNote").innerHTML = t.park ? `Chosen automatically: this spot is in <b>${t.park}</b>.` : "";
+  return t;
+}
+
+// ---------- rain + pollution ----------
+function scs(P, cn) {
+  const S = 25400 / cn - 254, Ia = 0.2 * S;
+  return {Ia, Q: P > Ia ? (P - Ia) ** 2 / (P - Ia + S) : 0};
+}
+function overflowNow() { return ui.rain >= ui.csoT; }
+function runsOff(mm = ui.rain) { return scs(mm, CN[ui.surface]).Q > 0; }
+// Button amounts (D24): a typical rainy-season wet day, and a day that comes about 6 times a season.
+// They move if needed so Light always stays below the overflow threshold and Heavy always reaches it.
+const lightMm = () => Math.min(5, ui.csoT - 1), heavyMm = () => Math.max(25, ui.csoT);
+function fmtTime(sec) {
+  if (sec < 90) return Math.round(sec) + " s";
+  const m = sec / 60; if (m < 90) return Math.round(m) + " min";
+  const h = m / 60; return (h < 10 ? h.toFixed(1) : Math.round(h)) + " h";
+}
+function fmtLen(m) { return m < 1000 ? Math.round(m) + " m" : (m / 1000).toFixed(m < 10000 ? 2 : 1) + " km"; }
+function fmtNum(v, unit) {
+  if (v === 0) return "0 " + unit;
+  if (v < 1) return v.toFixed(2) + " " + unit;
+  if (v < 10) return v.toFixed(1) + " " + unit;
+  return Math.round(v).toLocaleString() + " " + unit;
+}
+function fmtBact(v) { const e = Math.floor(Math.log10(v)); return v > 0 ? `${(v / 10 ** e).toFixed(1)} × 10<sup>${e}</sup>` : "0"; }
+
+// ---------- panel ----------
+function activeRoute() {
+  if (!trace || !trace.split) return null;
+  return overflowNow() ? trace.split.wet : trace.split.dry;
+}
+function inactiveRoute() {
+  if (!trace || !trace.split) return null;
+  if (!runsOff(overflowNow() ? lightMm() : heavyMm())) return null;   // that rain would soak in here
+  return overflowNow() ? trace.split.dry : trace.split.wet;
+}
+// One row per colour on the map, in the order the water first meets it.
+function keyRows() {
+  const r = activeRoute(), rows = [{cls: "drop", text: "Where the raindrop lands"}], runs = r ? trace.path.concat(r.runs) : trace.path;
+  for (const s of runs) {
+    const same = rows.find(x => x.type === s.type);
+    if (same) { same.len += s.len; continue; }
+    rows.push({type: s.type, len: s.len, cls: s.type === 3 ? "gap" : "", color: PART_VAR[s.type], text: PART_TEXT[s.type]});
+    if (s.type === "ground" && trace.basin && rows.length === 2) rows.push({cls: "basin", text: "Drops into a catch basin"});
+  }
+  const end = endPoint();
+  let text = trace.endText;
+  if (r) text = end.kind === "gap" ? "The sewer data ends here"
+    : overflowNow() ? "Overflow point: spills untreated into " + r.outlet.water
+    : "Iona Island treatment plant, then out to the Strait of Georgia";
+  rows.push({cls: end.kind === "treatment" ? "square" : "spot", color: end.color, text});
+  if (inactiveRoute()) rows.push({cls: "other", text: overflowNow() ? "Where it would go in light rain (to Iona)" : "Where it would go in heavy rain (overflow)"});
+  return rows;
+}
+function renderResult() {
+  const el = $("result"), key = $("key");
+  renderButtons(); key.innerHTML = ""; key.hidden = true;
+  if (!trace) { el.innerHTML = ""; return; }
+  if (trace.water) { el.innerHTML = `<div class="dest"><small>${trace.label || "You clicked"}</small>Open water</div><p class="note">${trace.label ? "This address is on a pier or over the water, so its rain is already at the ocean." : "Click on land to trace where its rain goes."}</p>`; return; }
+  if (trace.nodata) { el.innerHTML = `<div class="dest"><small>${trace.label ? trace.label + ": no" : "No"} elevation data</small>Outside the DEM</div><p class="note">UBC and most of Pacific Spirit Park are shown on the map, but rain can't be traced there. They're outside the city, so its elevation and sewer data don't cover them.</p>`; return; }
+  const wet = overflowNow();
+  let html = trace.label ? `<p class="from">Rain falling at <b>${trace.label}</b></p>` : "";
+  if (!runsOff()) {
+    const Ia = scs(0, CN[ui.surface]).Ia, where = (ui.surface === "park" ? "In a " : "On a ") + SURF_NAME[ui.surface];
+    el.innerHTML = html + (ui.rain === 0 ? `<div class="dest"><small>No rain</small>Nothing to trace</div>`
+      : `<div class="dest"><small>No runoff</small>${ui.surface === "hard" ? "Too little rain to run off" : "Soaks into the ground"}</div>`);
+    key.hidden = false;
+    key.innerHTML = `<p class="keyhead">Why there's no line on the map</p><p class="note" style="margin-top:4px">None of this rain reaches a sewer or the shore. ${where}, it takes more than ${Ia.toFixed(1)} mm in a day before water starts to run off.</p>`;
+    return;
+  }
+  const head = trace.split ? ["Enters a combined sewer", wet ? "Overflows into " + wetName() : "Goes to Iona Island for treatment"] : [trace.eyebrow, trace.headline];
+  el.innerHTML = html + `<div class="dest"><small>${head[0]}</small>${head[1]}</div>`;
+  html = "";
+  html += `<p class="keyhead">What the colours on the map mean</p><ol class="steps">`;
+  for (const k of keyRows()) html += k.cls === "drop" ? `<li><svg width="14" height="22" viewBox="-9 -26 18 27" style="justify-self:center" aria-hidden="true"><path d="${DROP}" fill="var(--drop)"/></svg><span>${k.text}</span><span></span></li>` : `<li><span class="sw ${k.cls}"${k.color ? ` style="background:var(${k.color})"` : ""}></span><span>${k.text}</span><span class="d">${k.len != null ? fmtLen(k.len) : ""}</span></li>`;
+  html += `</ol>`;
+  if (trace.split && wet && trace.split.wet.outlet && trace.split.wet.outlet.kind === "cso_model") html += `<p class="note">The overflow point is modelled: it's where this combined system comes closest to the shore, not a surveyed outfall.</p>`;
+  for (const f of trace.flags) html += `<p class="flag">${f}</p>`;
+  key.innerHTML = html; key.hidden = false;
+}
+const wetName = () => trace.split.wet.outlet ? trace.split.wet.outlet.water : "the ocean";
+// The pressed button describes the slider's current amount; the other describes what pressing it would do.
+function renderButtons() {
+  const wet = overflowNow();
+  const fill = (id, name, heavy, mm) => {
+    let to = "", km = "";
+    if (trace && trace.path) {
+      const r = trace.split ? (heavy ? trace.split.wet : trace.split.dry) : null;
+      if (!runsOff(mm)) to = mm === 0 ? "No rain" : "No runoff";
+      else {
+        const pipe = trace.pipeLen + (r ? r.len : 0);
+        to = !r ? trace.headline : heavy ? "Overflows untreated into " + wetName() : "Goes to Iona Island treatment plant";
+        km = `${fmtLen(trace.overLen + pipe)} · ~${fmtTime(trace.overLen / V_OVER + pipe / V_PIPE)}`;
+      }
+    }
+    $(id).innerHTML = `<span class="lbl">${name}<span>${mm} mm</span></span><span class="to">${to}</span><span class="km">${km}</span>`;
+    $(id).setAttribute("aria-pressed", heavy === wet ? "true" : "false");
+  };
+  fill("btnLight", "Light rain", false, wet ? lightMm() : ui.rain);
+  fill("btnHeavy", "Heavy rain", true, wet ? ui.rain : heavyMm());
+}
+function renderTypical() {
+  const s = rainStats, marks = [[s.median, Math.round(s.median) + " mm", "typical"], [s.max, Math.round(s.max) + " mm", "wettest"]];
+  if (ui.csoT >= 16 - 2 && ui.csoT <= 52) marks.push([ui.csoT, ui.csoT + " mm", "overflow"]);   // leave it out where it would collide
+  $("marks").innerHTML = marks.map(([at, v, t]) => `<span style="--at:${at}"><b>${v}</b>${t}</span>`).join("");
+  const n = s.days_at_least[ui.rain], times = n >= 1.5 ? `about ${Math.round(n)} days` : n >= 0.75 ? "about 1 day" : n > 0 ? "less than 1 day" : "no days on record";
+  $("rainFreq").innerHTML = ui.rain > 0 ? `<b>${ui.rain} mm or more:</b> ${times}${n > 0 ? " each rainy season" : ""}` : "<b>0 mm:</b> no rain";
+  $("typical").innerHTML = `<div><b>What's normal?</b> From October to March it rains on about ${Math.round(s.wet_share * 10)} days out of 10. A typical rainy day brings about <b>${Math.round(s.median)} mm</b>, and 1 rainy day in 10 brings ${Math.round(s.p90)} mm or more.</div>`
+    + `<div style="font-size:12px;color:var(--muted)">Vancouver airport, Environment Canada, 2014 to 2025</div>`;
+}
+function renderRain() {
+  $("rainOut").textContent = ui.rain + " mm"; $("rain").value = ui.rain; renderTypical();
+  const {Ia, Q} = scs(ui.rain, CN[ui.surface]);
+  const litres = Q * PATCH_M2;
+  const wet = overflowNow();
+  const inCombined = trace && trace.split;
+  const kind = inCombined && wet ? "cso" : "storm";
+  const e = EMC[kind];
+  let status;
+  if (!trace || trace.water || trace.nodata) status = `<div class="status dry">Pick a point on land to see what this storm does there.</div>`;
+  else if (Q === 0) status = `<div class="status dry">${ui.surface === "park" ? "In" : "On"} a ${SURF_NAME[ui.surface]}, the first <b>${Ia.toFixed(1)} mm</b> of rain soaks in or pools. A ${ui.rain} mm storm produces <b>no runoff</b> here, so nothing reaches the ocean.</div>`;
+  else if (inCombined) status = wet
+    ? `<div class="status wet"><b>Overflow.</b> At ${ui.rain} mm the combined sewers exceed the assumed ${ui.csoT} mm overflow threshold, so runoff from here leaves <b>untreated, mixed with sewage</b>, into ${trace.split.wet.outlet ? trace.split.wet.outlet.water : "the ocean"}.</div>`
+    : `<div class="status dry"><b>No overflow.</b> Below the assumed ${ui.csoT} mm threshold, this water goes to Iona Island for treatment with the city's sewage. It's treated, but it uses plant capacity.</div>`;
+  else if (trace.system === "storm") status = `<div class="status wet">Storm sewers get <b>no treatment</b>. Whatever this runoff picks up on the way reaches ${trace.dest && trace.dest.kind !== "boundary" ? trace.dest.water : "the receiving water"} directly.</div>`;
+  else status = `<div class="status wet">This water reaches the shore over the ground, carrying whatever it picks up, with no treatment.</div>`;
+  let html = status;
+  if (trace && !trace.water && !trace.nodata) {
+    html += `<table class="load">
+      <tr><td>Rain needed before runoff starts</td><td>${Ia.toFixed(1)} mm</td></tr>
+      <tr><td>Runoff from ${PATCH_M2} m² around this spot</td><td>${fmtNum(litres, "L")}</td></tr>
+      <tr><td>Sediment (suspended solids)</td><td>${fmtNum(litres * e.tss / 1000, "g")}</td></tr>
+      <tr><td>Zinc (tires, roofs)</td><td>${fmtNum(litres * e.zn, "mg")}</td></tr>
+      <tr><td>Copper (brake pads)</td><td>${fmtNum(litres * e.cu, "mg")}</td></tr>
+      <tr><td>Fecal bacteria per 100 mL</td><td>${litres > 0 ? fmtBact(e.bact) : "–"}</td></tr>
+    </table>
+    <p class="note">${kind === "cso" ? "Concentrations for combined sewer overflow (stormwater mixed with raw sewage)." : "Concentrations typical of urban stormwater."} These are rough estimates for comparison, not measurements.</p>`;
+  }
+  $("rainResult").innerHTML = html;
+}
+function renderAll() { renderResult(); renderRain(); draw(); }
+
+// ---------- interaction ----------
+const pointers = new Map(); let downAt = null, pinch = null, moved = false;
+canvas.addEventListener("pointerdown", e => {
+  canvas.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, [e.offsetX, e.offsetY]);
+  if (pointers.size === 1) { downAt = [e.offsetX, e.offsetY]; moved = false; }
+  if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = {d: Math.hypot(a[0] - b[0], a[1] - b[1])}; moved = true; }
+});
+canvas.addEventListener("pointermove", e => {
+  if (G) {
+    const [x, y] = toWorld(e.offsetX, e.offsetY), z = elevAt(x, y);
+    $("readout").textContent = `E ${Math.round(x).toLocaleString()}  N ${Math.round(y).toLocaleString()}${z !== null ? "  ·  " + z.toFixed(1) + " m" : ""}`;
+  }
+  if (!pointers.has(e.pointerId)) return;
+  const prev = pointers.get(e.pointerId); pointers.set(e.pointerId, [e.offsetX, e.offsetY]);
+  if (pointers.size === 2 && pinch) {
+    const [a, b] = [...pointers.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    zoomAt((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, d / pinch.d); pinch.d = d; return;
+  }
+  const dx = e.offsetX - prev[0], dy = e.offsetY - prev[1];
+  if (downAt && Math.hypot(e.offsetX - downAt[0], e.offsetY - downAt[1]) > 5) moved = true;
+  if (moved) { view.cx -= dx / view.k; view.cy += dy / view.k; draw(); }
+});
+const up = e => {
+  pointers.delete(e.pointerId);
+  if (pointers.size < 2) pinch = null;
+  if (pointers.size === 0 && !moved && downAt && G) {
+    const [x, y] = toWorld(e.offsetX, e.offsetY);
+    $("addr").value = ""; setHint(""); closeList();
+    trace = newTrace(x, y); renderAll();
+  }
+  if (pointers.size === 0) downAt = null;
+};
+canvas.addEventListener("pointerup", up);
+canvas.addEventListener("pointercancel", e => { pointers.delete(e.pointerId); moved = true; });
+canvas.addEventListener("wheel", e => { e.preventDefault(); zoomAt(e.offsetX, e.offsetY, Math.exp(-e.deltaY * 0.0015)); }, {passive: false});
+$("zin").onclick = () => { const r = canvas.getBoundingClientRect(); zoomAt(r.width / 2, r.height / 2, 1.6); };
+$("zout").onclick = () => { const r = canvas.getBoundingClientRect(); zoomAt(r.width / 2, r.height / 2, 1 / 1.6); };
+$("zfit").onclick = fit;
+window.addEventListener("resize", draw);
+
+$("rain").addEventListener("input", e => { ui.rain = +e.target.value; renderAll(); });
+$("btnLight").onclick = () => { ui.rain = lightMm(); renderAll(); };
+$("btnHeavy").onclick = () => { ui.rain = heavyMm(); renderAll(); };
+$("csoT").addEventListener("input", e => { const v = +e.target.value; if (v >= 1) { ui.csoT = Math.min(80, Math.round(v)); renderAll(); } });
+$("surface").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  setSurface(b.dataset.s); ui.ownSurface = b.dataset.s; ui.autoSurface = false;   // a manual choice always wins
+  if (trace && trace.park) $("surfNote").innerHTML = `This spot is in <b>${trace.park}</b>; you chose the surface yourself.`;
+  renderAll();
+});
+$("surfaceOnly").addEventListener("change", e => {
+  ui.surfaceOnly = e.target.checked;
+  if (trace && trace.start) { const l = trace.label; const pk = trace.park; trace = runTrace(trace.start[0], trace.start[1]); trace.label = l; trace.park = pk; }
+  renderAll();
+});
+const ly = {lyPark: "park", lyStorm: "storm", lyComb: "comb", lySan: "san", lyBasin: "basin", lyOut: "out", lyCso: "cso"};
+for (const [id, key] of Object.entries(ly)) $(id).addEventListener("change", e => { layers[key] = e.target.checked; draw(); });
+$("lySat").addEventListener("change", e => { layers.sat = e.target.checked; buildRelief(); draw(); });
+const themeChange = () => { if (relief) { buildRelief(); renderAll(); } };
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", themeChange);
+new MutationObserver(themeChange).observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
+
+// ---------- address search (offline index, docs/DECISIONS.md D20) ----------
+let addresses = null, addrLoading = null, matches = [], active = -1;
+const ALIAS = {STREET: "ST", AVENUE: "AV", AVE: "AV", DR: "DRIVE", RD: "ROAD", CRES: "CRESCENT", CR: "CRESCENT", PL: "PLACE", BLVD: "BOULEVARD", HWY: "HIGHWAY",
+  CRT: "COURT", CT: "COURT", SQ: "SQUARE", EAST: "E", WEST: "W", NORTHWEST: "NW", SOUTHEAST: "SE", TRUTCH: "MUSQUEAMVIEW"};   // Trutch St was renamed
+const ORDINAL = {FIRST: "1ST", SECOND: "2ND", THIRD: "3RD", FOURTH: "4TH", FIFTH: "5TH", SIXTH: "6TH", SEVENTH: "7TH", EIGHTH: "8TH", NINTH: "9TH", TENTH: "10TH"};
+const SHOW = {AV: "Ave"};
+const nice = street => street.split(" ").map(w => SHOW[w] || (/^\d/.test(w) ? w.toLowerCase() : w[0] + w.slice(1).toLowerCase())).join(" ");
+function loadAddresses() {
+  return addrLoading || (addrLoading = json("data/addresses.json").then(a => {
+    addresses = Object.entries(a).map(([name, v]) => ({name, words: name.split(" "), v}));
+  }).catch(e => { addrLoading = null; throw e; }));
+}
+function parseAddress(q) {
+  q = q.toUpperCase().replace(/\b[A-Z]\d[A-Z]\s*\d[A-Z]\d\b/g, " ").split(",")
+    .map(p => p.trim()).filter(p => p && !/^(VANCOUVER|BC|B\.C\.|BRITISH COLUMBIA|CANADA|VANCOUVER,? BC)\b/.test(p) && !/^(UNIT|APT|SUITE|#)\s*\S+$/.test(p)).join(" ");
+  q = q.replace(/[.']/g, "").replace(/^(?:UNIT|APT|SUITE)\s*\S+\s+(?=\d)/, "").replace(/^#?\w+\s*-\s*(?=\d+\s)/, "").replace(/^#\w+\s+(?=\d)/, "").replace(/\s+(VANCOUVER|BC)(\s+BC)?\s*$/, "");
+  let words = q.split(/\s+/).filter(Boolean), num = null;
+  // "10th ave" starts with a street name, "453 w 12th" starts with a house number
+  if (/^\d+[A-Z]?$/.test(words[0] || "") && !(words.length > 1 && /^(AV|AVE|AVENUE)$/.test(words[1]))) num = parseInt(words.shift(), 10);
+  words = words.map(w => ALIAS[w] || ORDINAL[w] || w);
+  return {num, words};
+}
+function matchStreet(st, words) {
+  let score = 0; const used = new Set();
+  for (const w of words) {
+    let i = st.words.findIndex((x, j) => !used.has(j) && x === w);
+    if (i >= 0) score += 2;
+    else {
+      i = st.words.findIndex((x, j) => !used.has(j) && (x.startsWith(w) || (/^\d+$/.test(w) && x.replace(/\D+$/, "") === w)));
+      if (i < 0) return -1;
+      score += /^\d/.test(w) && st.words[i].replace(/\D+$/, "") === w ? 2 : 1;
+    }
+    used.add(i);
+  }
+  return score;
+}
+function findAddresses(q) {
+  const {num, words} = parseAddress(q);
+  if (!addresses || !words.length) return [];
+  const out = [];
+  for (const st of addresses) {
+    const score = matchStreet(st, words); if (score < 0) continue;
+    if (num === null) { out.push({street: st.name, score, gap: 0, extra: st.words.length}); continue; }
+    let b = 0;
+    for (let i = 3; i < st.v.length; i += 3) if (Math.abs(st.v[i] - num) < Math.abs(st.v[b] - num)) b = i;
+    const gap = Math.abs(st.v[b] - num);
+    if (gap > 100) continue;                          // more than about a block away: not a useful match
+    out.push({street: st.name, num: st.v[b], x: st.v[b + 1], y: st.v[b + 2], asked: num, gap, score, extra: st.words.length});
+  }
+  return out.sort((a, b) => (b.score - a.score) || (a.gap - b.gap) || (a.extra - b.extra) || a.street.localeCompare(b.street)).slice(0, 6);
+}
+const nameOf = m => (m.num != null ? m.num + " " : "") + nice(m.street);
+function setHint(text, err) { const h = $("hint"); h.textContent = text; h.hidden = !text; h.classList.toggle("err", !!err); }
+function closeList() { matches = []; active = -1; $("addrList").hidden = true; $("addr").setAttribute("aria-expanded", "false"); $("addr").removeAttribute("aria-activedescendant"); }
+function showList() {
+  const ul = $("addrList"); ul.replaceChildren();
+  matches.forEach((m, i) => {
+    const li = document.createElement("li"); li.id = "addr" + i; li.setAttribute("role", "option"); li.setAttribute("aria-selected", i === active);
+    li.append(nameOf(m));
+    const note = document.createElement("span"); note.textContent = m.num == null ? "add a house number" : m.gap ? "nearest to " + m.asked : ""; li.append(note);
+    li.addEventListener("pointerdown", e => { e.preventDefault(); choose(m); });
+    ul.append(li);
+  });
+  ul.hidden = !matches.length; $("addr").setAttribute("aria-expanded", matches.length ? "true" : "false");
+  if (active >= 0) $("addr").setAttribute("aria-activedescendant", "addr" + active); else $("addr").removeAttribute("aria-activedescendant");
+}
+function choose(m) {
+  const box = $("addr");
+  if (m.num == null) {                                // street only: fill it in and put the cursor where the number goes
+    box.value = " " + nice(m.street); closeList(); box.focus(); box.setSelectionRange(0, 0);
+    setHint("Type the house number in front of the street name."); return;
+  }
+  box.value = nameOf(m); closeList(); box.blur();
+  setHint(m.gap ? `${m.asked} isn't in the city's list. Showing the nearest number, ${m.num}.` : "");
+  trace = newTrace(m.x, m.y, nameOf(m));
+  renderAll(); showRoute();
+}
+// move the map so the whole active route is visible
+function showRoute() {
+  if (!trace.path) { view.cx = trace.start[0]; view.cy = trace.start[1]; draw(); return; }
+  const r = activeRoute(), pts = [].concat(...(r ? trace.path.concat(r.runs) : trace.path).map(s => s.pts), r && r.iona ? r.iona : []);
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const [x, y] of pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const b = canvas.getBoundingClientRect(), padX = 55, padTop = 95, padBot = 50;
+  view.k = Math.max(0.02, Math.min(2, (b.width - 2 * padX) / Math.max(1, x1 - x0), (b.height - padTop - padBot) / Math.max(1, y1 - y0)));
+  view.cx = (x0 + x1) / 2; view.cy = (y0 + y1) / 2 + (padTop - padBot) / 2 / view.k;
+  draw();
+}
+async function updateMatches() {
+  const q = $("addr").value;
+  if (q.trim().length < 2) { closeList(); return false; }
+  try { await loadAddresses(); } catch (e) { setHint("Couldn't load the address list. You can still click the map.", true); return false; }
+  if ($("addr").value !== q) return false;             // typed more while loading
+  matches = findAddresses(q); active = -1; showList(); return true;
+}
+$("addr").addEventListener("focus", () => loadAddresses().catch(() => {}));
+$("addr").addEventListener("input", () => { setHint(""); updateMatches(); });
+$("addr").addEventListener("blur", closeList);
+$("addr").addEventListener("keydown", e => {
+  if (e.key === "Escape") closeList();
+  if ((e.key === "ArrowDown" || e.key === "ArrowUp") && matches.length) {
+    e.preventDefault(); active = (active + (e.key === "ArrowDown" ? 1 : active < 0 ? 0 : -1) + matches.length) % matches.length; showList();
+  }
+});
+$("addrForm").addEventListener("submit", async e => {
+  e.preventDefault(); if (!G) return;
+  const picked = active;
+  if (picked >= 0) return choose(matches[picked]);
+  if (!$("addr").value.trim()) { setHint("Type an address first, for example 453 W 12th Ave."); return; }
+  if (!await updateMatches()) return;
+  const [m, n] = matches;
+  // "2500 Broadway" fits both E and W Broadway: ask instead of guessing
+  if (n && m.score === n.score && m.extra === n.extra && (m.gap === 0) === (n.gap === 0)) { setHint("More than one street matches. Pick one from the list."); return; }
+  if (m) choose(m);
+  else setHint("No match in the City of Vancouver. Check the spelling, or click the map.", true);
+});
+
+// ---------- start ----------
+load().then(() => {
+  $("loading").hidden = true;
+  // example trace so the page opens in a working state: Main St & 10th Ave, Mount Pleasant
+  trace = newTrace(492681, 5456609, "Main St & 10th Ave (example)");
+  renderAll();
+}).catch(err => {
+  $("loading").textContent = "Couldn't load the map data (" + err.message + "). If you opened the file directly, run it through a local web server.";
+  console.error(err);
+});
+})();
+</script>

@@ -1,0 +1,12 @@
+{
+ "crs": "EPSG:26910",
+ "x0": 483639.1,
+ "y0": 5463000.43,
+ "cell": 5.0,
+ "rows": 2712,
+ "cols": 2937,
+ "elev_cell": 10.0,
+ "elev_rows": 1356,
+ "elev_cols": 1468,
+ "codes": "0 nodata, 1-8 D8 N NE E SE S SW W NW, 9 ocean"
+}
