@@ -71,3 +71,5 @@ A chronological record of what Terri asked and what the LLM (Claude Opus 5.5 in 
     **LLM:** cream dashed route and key swatch; custom slider with a cream handle and orange fill (D38).
 11. **Terri:** asked to save everything and this chat, and to upload the project to GitHub next.
     **LLM:** exported the chat to `docs/CHAT_TRANSCRIPT_session3.md`, updated CLAUDE.md and committed.
+12. **Terri:** asked for a thin cream outline on the water droplet.
+    **LLM:** added a cream outline to the raindrop on the map and in the key (D39).

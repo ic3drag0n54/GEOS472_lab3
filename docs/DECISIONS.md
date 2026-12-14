@@ -650,3 +650,15 @@ Rough longitude/latitude rules assign each outfall to Fraser River (North Arm), 
 **Trade-offs.** The cream dashed line is now more visible on the map than before, so the inactive route stands out more. Its thin dashes still set it apart from the solid active route.
 
 *Student response:*
+
+## D39: Thin cream outline on the raindrop
+
+**Context.** Terri asked for a thin cream outline on the blue raindrop (the click point). D34 had removed its white border.
+
+**Decision.** The raindrop has a cream (`--ink`) outline about 1.2 px wide on screen. The small drop in the map key got the same outline, so the two still match.
+
+**Alternatives.** A thicker outline (stands out more but makes the small drop look heavy). Pure white (doesn't match the cream used across the page).
+
+**Trade-offs.** The outline is barely visible on the tiny key icon, but it clearly separates the drop from dark or green satellite areas on the map.
+
+*Student response:*
