@@ -46,3 +46,28 @@ A chronological record of what Terri asked and what the LLM (Claude Opus 5.5 in 
    **LLM:** added session 2 facts and two new questions to the README's LLM-use scaffold (the reflections are still Terri's to write). Corrected the README's count of CSOs found in the data from 5 to 7, to match D12. Added session 2 lessons to `CLAUDE.md`. Exported this chat to `docs/CHAT_TRANSCRIPT_session2.md`. Saved a memory note. Made the project's first git commit.
 
 **Still open after session 2:** whether to make water from a disconnected storm pipe enter the next connected catch basin (D23); republishing the claude.ai artifact; Terri's *Student response* lines (D1–D30) and README section; the CSO threshold source (D16) and real CSO locations (D12).
+
+## Session 3: 2026-12-14
+
+1. **Terri:** asked the LLM to open the map.
+   **LLM:** started the local server at http://localhost:8000 and checked that the page loads without errors. No changes to the map.
+2. **Terri:** asked for the yellow park outlines to be removed. She only wanted the park data so a click in a park is recognised automatically.
+   **LLM:** removed the outlines and the "City parks" checkbox, and kept automatic park detection (D31). Re-tested clicks in three parks and on streets.
+3. **Terri:** asked for styling changes: the colour key as a small semi-transparent box on the map; the "surface only" checkbox as a long, thin button under the Light and Heavy rain boxes; all fonts in Bembo, with headings in Gill Sans.
+   **LLM:** made all three (D32). Bembo isn't installed or free on the web, so the page asks for Bembo and falls back to Cardo, which is cut from the same source type. On a phone the key covered half the map, so it now starts folded there. Tests in light and dark themes and at phone width gave no page errors.
+4. **Terri:** shared a reference image (charcoal background, coral/orange/crimson/olive pills, starbursts, grain) and asked for the site's colours and styling to feel like it.
+   **LLM:** restyled the page with that palette, pill shapes, a grain texture and a starburst by the title, darkened the map to match, and made it a single theme (D33). Route colours were kept distinct for legibility. Tests on desktop and phone gave no page errors.
+5. **Terri:** asked to move the map key to where the coordinates were, with the coordinates above it; to put the no-runoff explanation directly under "Soaks into the ground"; to use blue rgb(35,79,238) and green rgb(1,64,42); to remove the raindrop's white border and colour it the new blue; to make the combined-sewer purple a darker, more purple version of the legend's red-pink; and to use Franklin Gothic Bold instead of Gill Sans.
+   **LLM:** made all of these (D34). The dark green and blue disappeared on the dark map, so route lines got a cream outline. Franklin Gothic isn't installed, so the page falls back to Libre Franklin. Tests gave no page errors.
+6. **Terri:** asked to remove the satellite on/off option, add a little more elevation shading, show what the overflow and outfall dots mean in a small key at the bottom of the map, remove the catch basin layer (it made no visible difference), and remove the boundary points on the map edge.
+   **LLM:** made all five changes (D35). One edit briefly broke the page (a stray bracket); the tests caught it and it was fixed before Terri saw it. Tests on desktop and phone gave no page errors.
+7. **Terri:** asked for green rgb(46,71,40), blue rgb(52,120,237), no cream outline, and simply the current fonts rather than trying Bembo and Franklin Gothic first.
+   **LLM:** made all four changes (D36), and noted that the dark green is now hard to see on the dark map.
+8. **Terri:** asked for the water to be rgb(27,83,102).
+   **LLM:** changed the water colour (a direct colour choice, so no new decision entry).
+9. **Terri:** asked to change the water back and to pick a green that is visible but fits the styling.
+   **LLM:** water back to charcoal; overland green changed to #9cc25a and checked over Queen Elizabeth Park (D37).
+10. **Terri:** asked for the light-rain route and the middle of the slider to be the page's cream.
+    **LLM:** cream dashed route and key swatch; custom slider with a cream handle and orange fill (D38).
+11. **Terri:** asked to save everything and this chat, and to upload the project to GitHub next.
+    **LLM:** exported the chat to `docs/CHAT_TRANSCRIPT_session3.md`, updated CLAUDE.md and committed.

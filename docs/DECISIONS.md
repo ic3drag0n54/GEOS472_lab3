@@ -491,7 +491,7 @@ Rough longitude/latitude rules assign each outfall to Fraser River (North Arm), 
 ---
 
 ## D30. Park layer that sets the surface automatically
-**Status:** Adopted (requested by Terri) · **Date:** 2026-12-12
+**Status:** Adopted; outlines removed in D31 (requested by Terri) · **Date:** 2026-12-12
 
 **Decision.**
 - `scripts/06_parks.py` turns the City's *Parks – polygon representation* dataset into `parks.json` (70 KB): 243 parks covering 11.6 km².
@@ -514,3 +514,139 @@ Rough longitude/latitude rules assign each outfall to Fraser River (North Arm), 
 *Student response:*
 
 ---
+
+## D31. Use the park data without drawing it
+**Status:** Adopted (requested by Terri; replaces the outlines in D30) · **Date:** 2026-12-14
+
+**Context.** Terri asked for the park outlines to be removed. She wanted the park data only so the map knows when a click is in a park, not as a visible layer.
+
+**Decision.** Remove the park outlines and their "City parks" checkbox. The park boundaries are still loaded, and a click or address inside a park still switches "Where the rain lands" to Park or forest and names the park in the panel (D30).
+
+**Trade-off.** Users can't see where park boundaries are, so the switch may surprise them near a park's edge. The note under the surface buttons names the park, which explains the switch.
+
+*Student response:*
+
+---
+
+## D32. Restyle: map key on the map, an Overland flow button, Bembo and Gill Sans
+**Status:** Adopted (requested by Terri; font substitute chosen by the LLM) · **Date:** 2026-12-14
+
+**Decision.**
+- **Map key.** "What the colours on the map mean" moved from the side panel to a small, semi-transparent box in the bottom-left corner of the map, titled "Map key". It still lists one row per colour with its length. On phones it starts folded into a small "Map key" button so it doesn't cover the map, and opens when tapped. Notes about modelled overflow points and data gaps stay in the panel.
+- **Overland flow only.** The "Surface only" checkbox at the top became a long, thin button that spans the full width under the Light and Heavy rain buttons. It shows a tick when on, and the heading then reads "Overland flow only".
+- **Fonts.** Body text uses Bembo and headings use Gill Sans. Headings include the titles, section labels, the Light and Heavy rain labels and the map's place names. Water names on the map are in italic serif, as on printed maps. Numbers now use the body font too, which replaces the old monospace font.
+
+**Bembo isn't free to load on a web page, and it isn't installed on Terri's Mac.** The page asks for Bembo first, so it is used wherever it's installed. Otherwise it falls back to **Cardo**, a free Google font cut from the same 1495 Aldine type Bembo was based on. Gill Sans comes with macOS. Windows has "Gill Sans MT" if Office is installed, and otherwise uses Segoe UI.
+
+**Alternatives considered.**
+- Paying for a Bembo web licence. Not appropriate for a class project.
+- EB Garamond. A close relative, but based on a different source.
+
+**Trade-offs.**
+- The page looks slightly different on computers without Gill Sans.
+- Cardo's numbers aren't fixed-width, so columns of numbers line up less neatly than with the monospace font.
+- The map key now covers part of the bottom-left of the map. On a computer it can be folded by clicking "Map key".
+
+*Student response:*
+
+---
+
+## D33. Poster-style look from Terri's reference image
+**Status:** Adopted (requested by Terri; the translation into page styles is the LLM's) · **Date:** 2026-12-14
+
+**Context.** Terri shared a reference image to style the site after: a charcoal background with rounded pill shapes in coral, orange, crimson and olive-brown, starburst shapes, and a grainy, printed texture.
+
+**Decision.**
+- **Colours.** Charcoal background, cream text, and four accents taken from the image: coral (#f4472f), orange (#f7952e), crimson (#a5123b) and olive-brown (#6f5d3d).
+- **Pills.** Light rain is an orange pill and Heavy rain a crimson one; the chosen one is filled and the other only outlined. Overland flow only is an olive pill that turns coral when on. The surface choice, search box, map key, status boxes and "What's normal?" box are all rounded pills, and the zoom buttons are orange circles.
+- **Grain.** A fine speckle (generated in the browser, with no image file) lies over the panel and every pill, like the printed texture in the image.
+- **Starburst.** An orange starburst sits beside the title.
+- **Map.** The water is charcoal, and the satellite photo is darkened to match.
+- **One theme.** The page now looks the same whether the computer is set to light or dark mode, because the look is a single designed palette.
+
+**What stayed the same on purpose.** The route colours on the map (green ground, blue storm, purple combined, teal treatment) still need to be told apart from one another, and the image only has four warm colours. Two map colours now use the image's palette: sanitary sewers are orange and overflow points coral.
+
+**Trade-offs.**
+- The previous light mode is gone.
+- The grain is decorative and makes small grey text slightly harder to read. The main text is cream on charcoal, which has high contrast.
+
+*Student response:*
+
+---
+
+## D34. Corner layout, Terri's colours, Franklin Gothic
+**Status:** Adopted (requested by Terri) · **Date:** 2026-12-14
+
+**Decision.**
+- **Map key position.** The map key now sits in the bottom-left corner, where the coordinates were. The coordinates sit just above it.
+- **No-runoff note.** "Why there's no line on the map" now appears directly under the "Soaks into the ground" heading, instead of further down the panel.
+- **Blue.** Storm sewers, storm outfalls and the raindrop use rgb(35, 79, 238). The raindrop has no white border, only a small highlight.
+- **Green.** The overland route and the catch-basin square use rgb(1, 64, 42).
+- **Combined sewers.** Now #c4286a: the coral used for overflow points in the map key, made slightly darker and shifted toward purple, as Terri asked.
+- **Headings.** Franklin Gothic, bold, replaces Gill Sans for headings, button labels and map place names.
+
+**Choices made by the LLM.**
+- **Cream outline on the route.** The new green and blue are dark, and on the dark map they almost disappeared. Every route line now has a cream outline instead of a charcoal one, and the key's colour samples have a thin cream edge too.
+- **Franklin Gothic isn't on Terri's Mac and isn't free on the web.** The page asks for Franklin Gothic first and otherwise uses **Libre Franklin** (bold), a free revival of Franklin Gothic.
+- Keyboard focus outlines changed from green to orange, because dark green can't be seen on the charcoal.
+
+**Trade-off.** The combined-sewer pink and the coral overflow points are related colours, so they are told apart by shape (line versus dot) as much as by colour.
+
+*Student response:*
+
+---
+
+## D35. Simpler map layers and a symbol key
+**Status:** Adopted (requested by Terri) · **Date:** 2026-12-14
+
+**Decision.**
+- **Satellite always on.** The checkbox to turn it off is gone (D27).
+- **More hill shading.** The DEM shading on the satellite photo is about 25% stronger (strength 1.5 → 1.85). The darkest slopes can now go slightly darker.
+- **Symbol key.** A small key at the bottom of the map shows what the dots are: storm outfall, overflow point and modelled overflow. On narrow screens it moves to the right-hand corner above the scale bar.
+- **Catch basins removed.** Their checkbox and dots are gone. They only appeared when zoomed in close, so turning them on and off made no visible difference at normal zoom. The basins are still used to trace the route, and the catch basin where the water enters is still marked on the route.
+- **Edge points removed.** The grey dots where storm pipes cross Boundary Road into Burnaby are no longer drawn. A route that ends there still gets an end marker, and the panel still says it leaves Vancouver.
+
+**Trade-off.** People can no longer see where individual catch basins are, only the one the traced water enters.
+
+*Student response:*
+
+---
+
+## D36. New green and blue, no outline, fixed fonts
+**Status:** Adopted (requested by Terri; replaces the colours, outline and font fallbacks in D32 and D34) · **Date:** 2026-12-14
+
+**Decision.**
+- **Green** (overland route, catch basin square) is rgb(46, 71, 40).
+- **Blue** (storm sewers, storm outfalls, raindrop) is rgb(52, 120, 237).
+- **No outline.** The cream outline around the route lines, the end marker and the map key's colour samples is removed.
+- **Fonts.** The page now always uses Cardo for text and Libre Franklin bold for headings. It no longer tries Bembo or Franklin Gothic first, so every visitor sees the same thing.
+
+**Trade-off.** Without an outline, the dark green overland section is hard to see against the dark satellite map, and its sample in the map key is hard to see too. A lighter green, or a thin outline on just that colour, would fix this if Terri wants.
+
+*Student response:*
+
+---
+
+## D37: A lighter moss green for overland flow
+
+**Context.** The dark green from D36 (rgb 46,71,40) disappeared against the satellite photo and the dark map, especially over parks. Terri asked for a green that is visible but still fits the poster styling.
+
+**Decision.** `--dye` is now `#9cc25a` (rgb 156,194,90), a light moss/olive green. It keeps the warm, earthy feel of the coral, orange and olive palette and stands out from both the dark photo and the blue storm pipes. The water colour went back to `#3b3936` (charcoal) at Terri's request.
+
+**Alternatives.** Keep the dark green and add a light outline (Terri had just removed the cream outline, D36). A brighter lime or mint (more visible, but clashes with the warm palette). A sage grey-green (fits better, but too close to the photo's vegetation).
+
+**Trade-offs.** The line is now lighter than the other route colours, so overland flow is the most prominent part of a trace. It's the only part with no pipes under it, so that emphasis seems reasonable.
+
+*Student response:*
+
+## D38: Cream for the light-rain route and the slider handle
+
+**Context.** Terri asked for the "Route in light rain" line and the middle of the rain slider to match the cream used across the page (`--ink`, #f6ecdc).
+
+**Decision.** The dashed route for the other rain case (and its map-key swatch) is now cream, not the muted tan. I read "the middle of the slider" as the round handle. It is now a cream circle with a thin orange ring. The track to the left of the handle stays orange and the rest is dark. The browser's default slider can't colour the handle separately from the fill, so the slider is now drawn in CSS. The handle stays 16 px so the 5/15/67 mm marks still line up.
+
+**Alternatives.** Make the whole slider cream (loses the orange accent the panel uses). Leave the browser's default slider (can't give the handle its own colour).
+
+**Trade-offs.** The cream dashed line is now more visible on the map than before, so the inactive route stands out more. Its thin dashes still set it apart from the solid active route.
+
+*Student response:*

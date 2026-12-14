@@ -2,35 +2,29 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cardo:ital,wght@0,400;0,700;1,400&family=Libre+Franklin:wght@700&display=swap">
 <style>
-/* Layout: full-height app. Map plate on the left, a field-notebook panel on the right; stacks on phones.
-   Accent = fluorescein, the green dye crews pour into drains to trace where they go. */
+/* Look (D33): warm mid-century poster palette. Charcoal ground, coral / orange / crimson / olive pills,
+   starbursts and a printed-grain texture. One theme for everyone, light or dark system setting. */
 :root{
-  --bg:#f3f5f4; --panel:#ffffff; --ink:#18221f; --muted:#5b6964; --rule:#d9e0dd;
-  --water:#dcedf4; --park:#d4f53c; --drop:#0a9bf5; --land-lo:#8f9c94; --land-hi:#f4f2ea; --nodata:#dfe3e1;
-  --dye:#0d9d4f;
-  --storm:#2f6fd0; --sanitary:#c98a12; --combined:#8b4fc4; --gap:#3d4a46;
-  --dry:#007a80; --wet:#d02f6a; --warn-bg:#fde8ef; --ok-bg:#e3f4ea; --chip:#eef2f0;
-  --font-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --font-head:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
-  --font-mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --bg:#2b2a28; --panel:#343331; --ink:#f6ecdc; --muted:#c3b39b; --rule:#4c4843; --chip:#3e3b37;
+  --coral:#f4472f; --orange:#f7952e; --crimson:#a5123b; --olive:#6f5d3d;
+  --water:#3b3936; --drop:#3478ed; --land-lo:#1c2422; --land-hi:#7d8a84; --nodata:#222a28;
+  --dye:#9cc25a;
+  --storm:#3478ed; --sanitary:var(--orange); --combined:#c4286a; --gap:#efe4d2;
+  --dry:#3fd0d0; --wet:var(--coral); --warn-bg:var(--crimson); --ok-bg:var(--olive);
+  /* Fonts (D36): Cardo for text, Libre Franklin bold for headings, the same for every visitor. */
+  --font-body:Cardo,Georgia,serif;
+  --font-head:"Libre Franklin",Arial,sans-serif;
+  --font-mono:var(--font-body);
+  /* printed grain: fine dark and light speckle laid over any fill */
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.25'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E"),
+         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.3' numOctaves='1' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 -2.4 1.3'/%3E%3C/filter%3E%3Crect width='170' height='170' filter='url(%23m)' opacity='.35'/%3E%3C/svg%3E");
+  color-scheme:dark;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0f1514; --panel:#151d1b; --ink:#e4ebe8; --muted:#93a39d; --rule:#2a3532;
-  --water:#2c4d63; --park:#d4f53c; --drop:#4cc3ff; --land-lo:#1c2422; --land-hi:#7d8a84; --nodata:#222a28;
-  --dye:#4ff08e;
-  --storm:#6aa2ff; --sanitary:#e4ab3c; --combined:#b98cf0; --gap:#dfe7e4;
-  --dry:#3fd0d0; --wet:#ff5d97; --warn-bg:#3a1a27; --ok-bg:#163126; --chip:#1f2a27; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#0f1514; --panel:#151d1b; --ink:#e4ebe8; --muted:#93a39d; --rule:#2a3532;
-  --water:#2c4d63; --park:#d4f53c; --drop:#4cc3ff; --land-lo:#1c2422; --land-hi:#7d8a84; --nodata:#222a28;
-  --dye:#4ff08e;
-  --storm:#6aa2ff; --sanitary:#e4ab3c; --combined:#b98cf0; --gap:#dfe7e4;
-  --dry:#3fd0d0; --wet:#ff5d97; --warn-bg:#3a1a27; --ok-bg:#163126; --chip:#1f2a27; color-scheme:dark}
 
 html,body{height:100%}
-body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:14px;line-height:1.5}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.5;font-variant-numeric:lining-nums}
 .app{height:100%;display:flex;min-height:0}
 .mapwrap{position:relative;flex:1;min-width:0;background:var(--water);overflow:hidden;touch-action:none}
 canvas#map{display:block;width:100%;height:100%;cursor:crosshair}
@@ -53,7 +47,7 @@ section{display:flex;flex-direction:column;min-width:0}
 /* map overlays */
 .mapctl{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:6px}
 .mapctl button{width:36px;height:36px;border-radius:8px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);font:500 18px var(--font-mono);cursor:pointer}
-.mapctl button:focus-visible,.seg button:focus-visible,.toggle:focus-within,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--dye);outline-offset:2px}
+.mapctl button:focus-visible,.seg button:focus-visible,.toggle:focus-within,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
 .readout{position:absolute;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--panel) 88%,transparent);
   border:1px solid var(--rule);border-radius:6px;padding:4px 8px;font:12px var(--font-mono);color:var(--muted);pointer-events:none}
 .scalebar{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));font:11px var(--font-mono);color:var(--ink);pointer-events:none;text-align:right}
@@ -61,11 +55,11 @@ section{display:flex;flex-direction:column;min-width:0}
 .loading{position:absolute;inset:0;display:grid;place-items:center;font:13px var(--font-mono);color:var(--ink);background:var(--water)}
 .search{position:absolute;left:calc(12px + env(safe-area-inset-left,0px));top:calc(12px + env(safe-area-inset-top,0px));width:min(340px,calc(100% - 72px));z-index:2}
 .search form{display:flex;background:var(--panel);border:1px solid var(--rule);border-radius:8px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.14)}
-.search form:focus-within{outline:2px solid var(--dye);outline-offset:1px}
+.search form:focus-within{outline:2px solid var(--orange);outline-offset:1px}
 .search input{flex:1;min-width:0;border:0;outline:0!important;background:transparent;color:var(--ink);font:16px var(--font-body);padding:9px 12px}
 .search input::placeholder{color:var(--muted);opacity:1}
 .search form button{border:0;border-left:1px solid var(--rule);background:transparent;color:var(--ink);font:600 13px var(--font-body);padding:0 14px;cursor:pointer}
-.search form button:focus-visible{outline:2px solid var(--dye);outline-offset:-3px}
+.search form button:focus-visible{outline:2px solid var(--orange);outline-offset:-3px}
 .search ul{list-style:none;margin:4px 0 0;padding:4px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 .search li{display:flex;justify-content:space-between;gap:10px;padding:7px 9px;border-radius:5px;font-size:14px;cursor:pointer}
 .search li span{color:var(--muted);font-size:12px;align-self:center}
@@ -75,32 +69,50 @@ section{display:flex;flex-direction:column;min-width:0}
 
 /* result */
 .dest{font-family:var(--font-head);font-size:21px;font-weight:600;line-height:1.2;text-wrap:balance}
-.dest small{display:block;font:500 12px var(--font-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.dest small{display:block;font:500 12px var(--font-head);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .chip{font-size:12px;padding:2px 9px;border-radius:999px;background:var(--chip);color:var(--ink);border:1px solid var(--rule)}
 .chip b{font-weight:600}
 .routes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
 .route{border:1px solid var(--rule);border-radius:8px;padding:10px;min-width:0;background:var(--panel);font:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;align-items:stretch}
 .route:hover{background:var(--chip)}
-.route:focus-visible{outline:2px solid var(--dye);outline-offset:2px}
+.route:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
 .route[aria-pressed="true"]{border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor}
 .route.dry{color:var(--dry)} .route.wet{color:var(--wet)}
-.route .lbl{font-size:15px;font-weight:600;display:flex;justify-content:space-between;gap:6px}
+.route .lbl{font-family:var(--font-head);font-size:16px;font-weight:600;display:flex;justify-content:space-between;gap:6px}
 .route .lbl span{font:12px var(--font-mono);align-self:center}
 .route .to{color:var(--ink);font-size:13px;margin-top:3px;line-height:1.35}
+.route.wide{grid-column:1/-1;flex-direction:row;align-items:center;gap:10px;padding:7px 12px;color:var(--dye)}
+.route.wide .box{width:14px;height:14px;flex:none;border:1.5px solid currentColor;border-radius:3px;display:grid;place-items:center;font-size:11px;line-height:1}
+.route.wide[aria-pressed="true"] .box{background:currentColor}
+.route.wide[aria-pressed="true"] .box::after{content:"✓";color:var(--panel);font-family:var(--font-head)}
+.route.wide .t{color:var(--ink);font-size:14px}
+.route.wide .t b{font-family:var(--font-head);font-weight:600}
+.legend{position:absolute;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(48px + env(safe-area-inset-bottom,0px));max-width:min(250px,calc(100% - 24px));
+  background:color-mix(in srgb,var(--panel) 72%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  border:1px solid color-mix(in srgb,var(--rule) 80%,transparent);border-radius:8px;padding:7px 10px 6px;font-size:12.5px;line-height:1.3;box-shadow:0 1px 6px rgba(0,0,0,.12)}
+.legend .lt{font:600 10.5px var(--font-head);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);cursor:pointer;list-style-position:inside}
+.legend[open] .lt{margin-bottom:3px}
+.legend:not([open]){padding-bottom:7px}
+.legend ol{list-style:none;margin:0;padding:0}
+.legend li{display:grid;grid-template-columns:20px 1fr auto;gap:7px;align-items:center;padding:2px 0}
+.legend .sw{width:18px;height:5px;margin:0}
+.legend .sw.spot,.legend .sw.square,.legend .sw.basin{width:10px;height:10px;margin:0}
+.legend .d{color:var(--muted);white-space:nowrap;font-size:11.5px}
+@media (max-width:520px){.legend{font-size:11.5px;padding:5px 8px;bottom:calc(44px + env(safe-area-inset-bottom,0px))}}
 .route .km{color:var(--muted);font:12px var(--font-mono);margin-top:4px}
 ol.steps{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:0}
 ol.steps li{display:grid;grid-template-columns:24px 1fr auto;gap:10px;align-items:start;padding:7px 0;border-top:1px solid var(--rule)}
 ol.steps li:first-child{border-top:0}
 .sw{width:22px;height:6px;border-radius:3px;margin-top:8px;justify-self:center}
 .sw.gap{height:0;border-radius:0;background:none!important;border-top:5px dotted var(--gap)}
-.sw.other{height:0;border-radius:0;background:none!important;border-top:3px dashed var(--muted)}
+.sw.other{height:0;border-radius:0;background:none!important;border-top:3px dashed var(--ink)}
 .sw.spot{width:13px;height:13px;border-radius:50%;margin-top:4px}
 .sw.square{width:12px;height:12px;border-radius:2px;margin-top:4px}
 .sw.basin{width:11px;height:11px;border-radius:0;margin-top:5px;background:var(--panel);border:2px solid var(--dye)}
 .from{font-size:13px;color:var(--muted);margin-bottom:10px}
 .from b{color:var(--ink);font-weight:600}
-.keyhead{font-size:13px;font-weight:600}
+.keyhead{font-family:var(--font-head);font-size:14px;font-weight:600}
 .steps .d{font:12px var(--font-mono);color:var(--muted);white-space:nowrap;padding-top:2px}
 /* marks under the rain slider; 16px is the slider thumb's width */
 .marks{position:relative;height:30px;font-size:11px;line-height:1.25;color:var(--muted)}
@@ -111,11 +123,13 @@ ol.steps li:first-child{border-top:0}
 .freq{font-size:14px;margin-top:2px}
 .typical{font-size:13px;background:var(--chip);border-radius:8px;padding:10px 12px;margin-bottom:14px;display:flex;flex-direction:column;gap:5px}
 .note{font-size:12px;color:var(--muted);margin-top:10px}
+#key > :first-child{margin-top:0}
+.surfnote:empty{display:none}
 .flag{font-size:12px;border-radius:6px;padding:6px 9px;margin-top:10px;background:var(--warn-bg)}
 
 /* controls */
 .ctl{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
-.ctl label,.ctl .lab{font-size:13px;font-weight:500;display:flex;justify-content:space-between;gap:8px}
+.ctl label,.ctl .lab{font-family:var(--font-head);font-size:14px;font-weight:500;display:flex;justify-content:space-between;gap:8px}
 .ctl label output{font:500 13px var(--font-mono);color:var(--ink)}
 input[type=range]{width:100%;accent-color:var(--dye)}
 .seg{display:flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
@@ -137,11 +151,85 @@ table.load td:last-child{text-align:right;font-family:var(--font-mono);font-vari
 .key{width:18px;height:0;border-top:3px solid;flex:none}
 .dot{width:10px;height:10px;border-radius:50%;flex:none;border:2px solid var(--panel);box-shadow:0 0 0 1px var(--ink)}
 .modeSwitch{display:flex;align-items:center;gap:10px;font-size:13px;margin-top:12px}
-details{border-top:1px solid var(--rule);padding-top:12px}
+aside details{border-top:1px solid var(--rule);padding-top:12px}
 summary{cursor:pointer;font-family:var(--font-head);font-weight:600;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 details .body{font-size:13px;color:var(--ink);display:flex;flex-direction:column;gap:8px;margin-top:10px;max-width:62ch}
 details .body ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+
+/* ---------- poster styling (D33) ---------- */
+.panel{background-color:var(--panel);background-image:var(--grain);border-left:0}
+@media (max-width:820px){.panel{border-top:0}}
+h1{font-weight:600;font-size:30px;letter-spacing:.01em;display:flex;align-items:center;gap:12px}
+h1 .star{width:34px;height:34px;flex:none;color:var(--orange)}
+h2{color:var(--orange);letter-spacing:.12em}
+summary{color:var(--orange)}
+.lede{color:var(--muted)}
+.dest small{color:var(--orange)}
+.dest{font-size:24px}
+/* pills */
+.route{border:0;border-radius:30px;padding:12px 18px;background-color:var(--chip);background-image:var(--grain);color:var(--ink);transition:transform .12s}
+.route:hover{background-color:var(--chip);transform:translateY(-1px)}
+.route .lbl,.route .lbl span{color:inherit}
+.route .to{color:inherit}
+.route .km{color:inherit;opacity:.8}
+.route.dry{color:var(--ink);box-shadow:inset 0 0 0 2px var(--orange)}
+.route.wet{color:var(--ink);box-shadow:inset 0 0 0 2px var(--crimson)}
+.route.dry[aria-pressed="true"]{background-color:var(--orange);color:#2b2a28;box-shadow:none}
+.route.wet[aria-pressed="true"]{background-color:var(--crimson);color:var(--ink);box-shadow:none}
+.route.wide{border-radius:999px;padding:9px 18px;background-color:var(--olive);color:var(--ink);box-shadow:none}
+.route.wide[aria-pressed="true"]{background-color:var(--coral)}
+.route.wide .box{border-radius:50%;border-color:var(--ink)}
+.route.wide[aria-pressed="true"] .box{background:var(--ink)}
+.route.wide[aria-pressed="true"] .box::after{color:var(--coral)}
+.route.wide .t{color:inherit}
+.seg{border:0;border-radius:999px;background-color:var(--chip);background-image:var(--grain);padding:3px;gap:3px}
+.seg button{border:0;border-radius:999px;color:var(--ink);font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--orange);color:#2b2a28}
+.typical{border-radius:26px;padding:14px 18px;background-color:var(--chip);background-image:var(--grain)}
+.status{border-radius:26px;padding:12px 18px;background-image:var(--grain);color:var(--ink)}
+.status.dry{background-color:var(--olive)} .status.wet{background-color:var(--crimson)}
+.flag{border-radius:18px;padding:8px 14px;background-color:var(--crimson);background-image:var(--grain);color:var(--ink)}
+/* rain slider (D38): orange fill up to a cream thumb; 16px thumb keeps the .marks positions right */
+input[type=range]{-webkit-appearance:none;appearance:none;height:16px;background:transparent;cursor:pointer;--fill:31%}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--orange) var(--fill),var(--rule) var(--fill))}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--orange) var(--fill),var(--rule) var(--fill))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-5px;border-radius:50%;background:var(--ink);border:0;box-shadow:0 0 0 2px var(--orange)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--ink);border:0;box-shadow:0 0 0 2px var(--orange)}
+input[type=range]:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:8px}
+.toggle input{accent-color:var(--orange)}
+.threshold input{border-radius:999px;padding:3px 10px;background:var(--chip);border-color:var(--rule)}
+table.load td{border-top-color:var(--rule)}
+/* map furniture */
+.mapwrap{background:var(--water)}
+.mapctl button{border-radius:50%;border:0;background-color:var(--orange);background-image:var(--grain);color:#2b2a28;font:600 20px var(--font-head)}
+.search form{border:0;border-radius:999px;background-color:var(--panel);background-image:var(--grain);box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.search form button{border-left:0;background:var(--coral);color:var(--ink);font:600 14px var(--font-head);border-radius:999px;margin:4px;padding:0 16px}
+.search input{padding:10px 18px}
+.search ul{border:0;border-radius:20px;background-color:var(--panel);background-image:var(--grain)}
+.search li[aria-selected="true"],.search li:hover{background:var(--chip)}
+.hint{border:0;border-radius:999px;padding:5px 14px;background-color:var(--panel);background-image:var(--grain)}
+.hint.err{background-color:var(--crimson)}
+.legend{border:0;border-radius:20px;background-color:color-mix(in srgb,var(--panel) 80%,transparent);background-image:var(--grain);padding:9px 14px 8px}
+.legend .lt{color:var(--orange)}
+.readout{border:0;border-radius:999px;padding:4px 12px;background:color-mix(in srgb,var(--panel) 85%,transparent)}
+.loading{background:var(--bg);background-image:var(--grain);color:var(--ink);font:500 16px var(--font-head);letter-spacing:.06em}
+@media (prefers-reduced-motion: reduce){.route{transition:none}}
+
+/* ---------- D34: corner stack, heading weight ---------- */
+.corner{position:absolute;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:flex-start;gap:6px;max-width:calc(100% - 24px);pointer-events:none}
+.corner .readout,.corner .legend{position:static;pointer-events:auto}
+.corner .readout{pointer-events:none}
+h1,h2,.dest,.dest small,.route .lbl,.route.wide .t b,.legend .lt,.keyhead,summary,.ctl label,.ctl .lab,.mapctl button,.search form button{font-weight:700}
+h1{font-size:27px;letter-spacing:-.01em}
+h2,summary,.legend .lt,.dest small{letter-spacing:.06em}
+.dest{font-size:22px;letter-spacing:-.005em}
+
+/* ---------- D35: what the dots on the map are ---------- */
+.symbols{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:12px;align-items:center;
+  padding:3px 12px;border-radius:999px;background-color:color-mix(in srgb,var(--panel) 80%,transparent);background-image:var(--grain);font-size:12px;white-space:nowrap;pointer-events:none}
+.symbols span{display:flex;align-items:center;gap:3px}
+@media (max-width:1100px){.symbols{left:auto;transform:none;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(40px + env(safe-area-inset-bottom,0px));flex-direction:column;align-items:flex-start;gap:0;border-radius:14px;padding:4px 10px}}
 </style>
 
 <div class="app">
@@ -160,16 +248,23 @@ details .body ul{margin:0;padding-left:18px;display:flex;flex-direction:column;g
       <button id="zout" aria-label="Zoom out">−</button>
       <button id="zfit" aria-label="Show whole city" title="Whole city">⌂</button>
     </div>
-    <div class="readout" id="readout">UTM 10N</div>
+    <div class="corner">
+      <div class="readout" id="readout">UTM 10N</div>
+      <details class="legend" id="legend" open hidden><summary class="lt">Map key</summary><ol id="legendList"></ol></details>
+    </div>
+    <div class="symbols" aria-label="Map symbols">
+      <span><svg width="20" height="20" viewBox="-10 -10 20 20" aria-hidden="true"><circle r="3.5" fill="var(--storm)" stroke="var(--panel)" stroke-width="1.5"/></svg>Storm outfall</span>
+      <span><svg width="20" height="20" viewBox="-10 -10 20 20" aria-hidden="true"><circle r="5" fill="var(--wet)" stroke="var(--panel)" stroke-width="1.5"/></svg>Overflow point</span>
+      <span><svg width="20" height="20" viewBox="-10 -10 20 20" aria-hidden="true"><circle r="5" fill="var(--wet)" stroke="var(--panel)" stroke-width="1.5"/><circle r="8" fill="none" stroke="var(--wet)" stroke-width="1.2" stroke-dasharray="2 2"/></svg>Modelled overflow</span>
+    </div>
     <div class="scalebar" id="scalebar"><span id="scaletxt">1 km</span><i id="scaleline" style="width:80px"></i></div>
     <div class="loading" id="loading">Loading elevation and sewer data…</div>
   </div>
 
   <aside class="panel">
     <header>
-      <h1>Vancouver Runoff Tracer</h1>
+      <h1><svg class="star" viewBox="-50 -50 100 100" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M0-48L8-18L33-34L19-8L48 0L19 8L33 34L8 18L0 48L-8 18L-33 34L-19 8L-48 0L-19-8L-33-34L-8-18Z M0-9A9 9 0 1 0 0 9A9 9 0 1 0 0-9Z"/></svg>Vancouver Runoff Tracer</h1>
       <p class="lede">Enter an address or click the map to follow its rainwater downhill into a catch basin, through the city's sewers, and out to the ocean or the treatment plant.</p>
-      <label class="modeSwitch toggle"><input type="checkbox" id="surfaceOnly"> Surface only: ignore catch basins and pipes</label>
     </header>
 
     <section id="result" aria-live="polite"></section>
@@ -179,6 +274,7 @@ details .body ul{margin:0;padding-left:18px;display:flex;flex-direction:column;g
       <div class="routes" role="group" aria-label="Rain strength">
         <button class="route dry" id="btnLight" aria-pressed="false"></button>
         <button class="route wet" id="btnHeavy" aria-pressed="true"></button>
+        <button class="route wide" id="surfaceOnly" aria-pressed="false"><span class="box" aria-hidden="true"></span><span class="t"><b>Overland flow only</b>: ignore catch basins and pipes</span></button>
       </div>
       <div class="ctl">
         <label for="rain">Rain in one day <output id="rainOut" class="mono">25 mm</output></label>
@@ -209,12 +305,9 @@ details .body ul{margin:0;padding-left:18px;display:flex;flex-direction:column;g
     <section>
       <h2>Map layers</h2>
       <div class="toggles">
-        <label class="toggle" style="grid-column:1/-1"><input type="checkbox" id="lySat" checked>Satellite photo (off: elevation shading only)</label>
-        <label class="toggle" style="grid-column:1/-1"><input type="checkbox" id="lyPark" checked><span class="key" style="border-color:var(--park);border-top-width:2px;filter:drop-shadow(0 0 1px rgba(0,0,0,.6))"></span>City parks (choose "Park or forest" automatically)</label>
         <label class="toggle"><input type="checkbox" id="lyStorm" checked><span class="key" style="border-color:var(--storm)"></span>Storm sewers</label>
         <label class="toggle"><input type="checkbox" id="lyComb" checked><span class="key" style="border-color:var(--combined)"></span>Combined sewers</label>
         <label class="toggle"><input type="checkbox" id="lySan"><span class="key" style="border-color:var(--sanitary)"></span>Sanitary sewers</label>
-        <label class="toggle"><input type="checkbox" id="lyBasin" checked><span class="dot" style="background:var(--muted);box-shadow:none;width:6px;height:6px;border:0"></span>Catch basins</label>
         <label class="toggle"><input type="checkbox" id="lyOut" checked><span class="dot" style="background:var(--storm)"></span>Storm outfalls</label>
         <label class="toggle"><input type="checkbox" id="lyCso" checked><span class="dot" style="background:var(--wet)"></span>Overflow points</label>
       </div>
@@ -229,7 +322,7 @@ details .body ul{margin:0;padding-left:18px;display:flex;flex-direction:column;g
         <p><b>Combined sewers</b> carry stormwater and sewage together. In dry weather and light rain they flow to the Iona Island Wastewater Treatment Plant. In heavy rain they overflow untreated at combined sewer overflow (CSO) points. Overflow points marked "modelled" are where combined pipes come close to the shore, not surveyed structures.</p>
         <p><b>Address search</b> uses the city's list of property addresses, stored with this page, so what you type isn't sent anywhere. The trace starts at the middle of the property. The list has each property's main address only, so some units and secondary addresses fall back to the nearest number on the same street.</p>
         <p><b>Typical rain</b> comes from Environment and Climate Change Canada's daily records for Vancouver International Airport, October to March, 2014 to 2025. Amounts include melted snow. Other parts of the city can be wetter than the airport.</p>
-        <p><b>Parks.</b> City of Vancouver park boundaries (urban plazas left out, because they're paved). Clicking inside one sets the surface to park or forest; you can still change it.</p>
+        <p><b>Parks.</b> City of Vancouver park boundaries are used but not drawn (urban plazas left out, because they're paved). Clicking inside a park sets the surface to park or forest; you can still change it.</p>
         <p><b>No line on the map</b> means the chosen surface absorbs or holds all of the chosen rain, so nothing runs off.</p>
         <p><b>Runoff and pollution</b> use the SCS curve-number method for runoff. Pollutant loads use typical concentrations reported for urban stormwater and CSOs. All numbers are estimates, meant to show orders of magnitude.</p>
         <ul>
@@ -263,12 +356,12 @@ const PART_TEXT = {ground: "Over the ground", 0: "Storm sewer (rain only)", 1: "
 const PART_VAR = {ground: "--dye", 0: "--storm", 1: "--sanitary", 2: "--combined", 3: "--gap"};
 
 // ---------- state ----------
-let G, flow, elev, net, basins, pipes, places, relief, rainStats, satellite, ubc, parks, parkPath;
+let G, flow, elev, net, basins, pipes, places, relief, rainStats, satellite, ubc, parks;
 let reliefLayer = null, hillLayer = null, ubcLayer = null, ubcHill = null, ubcData = null;   // hillLayer: plain DEM shading, only when the photo is on
 const view = {cx: 0, cy: 0, k: 0.05};
 const ui = {rain: 25, surface: "hard", ownSurface: "hard", autoSurface: false, csoT: 15, surfaceOnly: false};
 let trace = null;
-const layers = {park: true, sat: true, storm: true, comb: true, san: false, basin: true, out: true, cso: true};
+const layers = {sat: true, storm: true, comb: true, san: false, basin: true, out: true, cso: true};
 const $ = id => document.getElementById(id);
 const canvas = $("map"), ctx = canvas.getContext("2d");
 
@@ -321,17 +414,13 @@ function prepare() {
     p.moveTo(c[0] / 10, c[1] / 10);
     for (let i = 2; i < c.length; i += 2) p.lineTo(c[i] / 10, c[i + 1] / 10);
   });
-  // parks: one outline path for drawing, plus a bounding box per park for quick point tests
-  parkPath = new Path2D();
+  // parks are not drawn (D31): only a bounding box per park, for quick point tests
   parks = parks.map(([name, rings]) => {
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     for (const ring of rings) {
-      parkPath.moveTo(ring[0], ring[1]);
       for (let i = 0; i < ring.length; i += 2) {
-        parkPath.lineTo(ring[i], ring[i + 1]);
         x0 = Math.min(x0, ring[i]); x1 = Math.max(x1, ring[i]); y0 = Math.min(y0, ring[i + 1]); y1 = Math.max(y1, ring[i + 1]);
       }
-      parkPath.closePath();
     }
     return {name, rings, box: [x0, y0, x1, y1]};
   });
@@ -343,7 +432,7 @@ function hexRGB(h) {
   h = h.replace("#", ""); if (h.length === 3) h = [...h].map(x => x + x).join("");
   return [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16));
 }
-const HS_FLAT = Math.SQRT1_2, HS_STRENGTH = 1.5;   // hillshade of level ground is sin(45 degrees)
+const HS_FLAT = Math.SQRT1_2, HS_STRENGTH = 1.85;   // hillshade of level ground is sin(45 degrees)
 function satPixels() {
   const c = document.createElement("canvas"); c.width = relief.width; c.height = relief.height;
   const x = c.getContext("2d", {willReadFrequently: true});
@@ -398,7 +487,7 @@ function shadedLayer(sat) {
       // satellite colour x DEM hillshade: flat ground (HS_FLAT) keeps its colour, slopes facing away darken
       const code = flow[i >> 2];
       if (code === 9) { a[i + 3] = 0; continue; }             // ocean stays the plain water colour
-      const shade = a[i + 3] ? Math.max(0.45, 1 + (t - HS_FLAT) * HS_STRENGTH) : 1;   // land outside the DEM has no shading
+      const shade = a[i + 3] ? Math.max(0.4, 1 + (t - HS_FLAT) * HS_STRENGTH) : 1;   // land outside the DEM has no shading
       for (let j = 0; j < 3; j++) a[i + j] = (sat[i + j] * (1 - wash) + washTo[j] * wash) * shade;
       a[i + 3] = 255; continue;
     }
@@ -464,13 +553,6 @@ function render() {
 
   worldTransform(w, h, dpr);
   ctx.lineJoin = "round"; ctx.lineCap = "round";
-  if (layers.park) {     // outline only, so the photo underneath is untouched
-    const wpx = Math.min(1.6, 1.1 + k * 1.2);            // hairline when zoomed out, a little bolder up close
-    ctx.globalAlpha = Math.min(0.9, 0.75 + k);
-    ctx.strokeStyle = "rgba(0,0,0,.3)"; ctx.lineWidth = (wpx + 1.2) / k; ctx.stroke(parkPath);
-    ctx.strokeStyle = cssVar("--park"); ctx.lineWidth = wpx / k; ctx.stroke(parkPath);
-    ctx.globalAlpha = 1;
-  }
   const px = 1 / k;
   const alpha = Math.min(0.9, 0.25 + k * 1.2);
   const pipeLayer = (key, color, wpx) => { ctx.strokeStyle = color; ctx.lineWidth = wpx * px; ctx.stroke(pipePaths[key]); };
@@ -480,18 +562,6 @@ function render() {
   if (layers.storm) { pipeLayer(0, cssVar("--storm"), 0.8); pipeLayer("t0", cssVar("--storm"), 2.2); }
   ctx.globalAlpha = 1;
 
-  // catch basins when zoomed in
-  if (layers.basin && k > 0.35) {
-    const [x0, y1] = toWorld(0, 0), [x1, y0] = toWorld(w, h);
-    ctx.fillStyle = cssVar("--muted");
-    const s = Math.max(1.6, Math.min(4, k * 2)) * px;
-    for (let bx = Math.floor(x0 / HB); bx <= Math.floor(x1 / HB); bx++)
-      for (let by = Math.floor(y0 / HB); by <= Math.floor(y1 / HB); by++) {
-        const list = basinHash.get(bx + "," + by); if (!list) continue;
-        for (const i of list) ctx.fillRect(basins.x[i] / 10 - s / 2, basins.y[i] / 10 - s / 2, s, s);
-      }
-  }
-
   if (trace) drawTrace(px);
 
   // outlets
@@ -500,12 +570,12 @@ function render() {
   const panel = cssVar("--panel");
   for (const o of outletList) {
     const isCso = o.kind === "cso" || o.kind === "cso_model";
-    if (o.kind === "treatment") continue;
+    if (o.kind === "treatment" || o.kind === "boundary") continue;   // pipe ends on the east edge aren't drawn (D35)
     if (isCso ? !layers.cso : !layers.out) continue;
     const [sx, sy] = sc(o.x, o.y);
     if (sx < -10 || sy < -10 || sx > w + 10 || sy > h + 10) continue;
     ctx.beginPath(); ctx.arc(sx, sy, isCso ? 5 : 3.5, 0, Math.PI * 2);
-    ctx.fillStyle = isCso ? cssVar("--wet") : o.kind === "boundary" ? cssVar("--muted") : cssVar("--storm");
+    ctx.fillStyle = isCso ? cssVar("--wet") : cssVar("--storm");
     ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = panel; ctx.stroke();
     if (o.kind === "cso_model") { ctx.setLineDash([2, 2]); ctx.strokeStyle = cssVar("--wet"); ctx.beginPath(); ctx.arc(sx, sy, 8, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
   }
@@ -536,7 +606,8 @@ function render() {
   scalebar(w);
 }
 function label(t, x, y, align, color, weight = 500, size = 11, track = 0, italic = false) {
-  ctx.font = `${italic ? "italic " : ""}${weight} ${size}px ${cssVar("--font-body") || "sans-serif"}`;
+  // place names in the heading font; water bodies in italic serif, as on printed maps
+  ctx.font = italic ? `italic 400 ${size + 2}px ${cssVar("--font-body") || "serif"}` : `700 ${size}px ${cssVar("--font-head") || "sans-serif"}`;
   ctx.letterSpacing = track ? track + "em" : "0px";
   ctx.textAlign = align; ctx.lineWidth = 3; ctx.strokeStyle = cssVar("--panel"); ctx.globalAlpha *= 1;
   ctx.strokeText(t, x, y); ctx.fillStyle = color; ctx.fillText(t, x, y);
@@ -562,11 +633,9 @@ function drawTrace(px) {
   if (other) {
     const lines = other.runs.map(s => s.pts).concat(other.iona ? [other.iona] : []);
     for (const p of lines) strokePolyline(p, cssVar("--panel"), 5, px);
-    for (const p of lines) strokePolyline(p, cssVar("--muted"), 2.2, px, [6, 5]);
+    for (const p of lines) strokePolyline(p, cssVar("--ink"), 2.2, px, [6, 5]);
   }
   const runs = r ? trace.path.concat(r.runs) : trace.path;
-  for (const s of runs) strokePolyline(s.pts, cssVar("--panel"), 9, px);      // casing, so colours read over the basemap
-  if (r && r.iona) strokePolyline(r.iona, cssVar("--panel"), 7, px);
   for (const s of runs) strokePolyline(s.pts, cssVar(PART_VAR[s.type]), 5, px, s.type === 3 ? [1, 7] : null);
   if (r && r.iona) strokePolyline(r.iona, cssVar("--dry"), 4, px, [2, 7]);
 }
@@ -585,7 +654,7 @@ function drawMarkers(sc) {
   if (flows && end.kind !== "treatment") {      // the Iona square already marks that end
     const [ex, ey] = sc(end.at[0], end.at[1]);
     ctx.beginPath(); ctx.arc(ex, ey, 8, 0, Math.PI * 2);
-    ctx.fillStyle = cssVar(end.color); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = cssVar("--panel"); ctx.stroke();
+    ctx.fillStyle = cssVar(end.color); ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = cssVar("--panel"); ctx.stroke();
   }
   if (trace.basin && flows) {
     const [bx, by] = sc(trace.basin[0], trace.basin[1]);
@@ -596,9 +665,8 @@ function drawMarkers(sc) {
   // raindrop: pointed at the top, with the bottom of the drop touching the traced point
   ctx.save(); ctx.translate(sx, sy); ctx.scale(0.75, 0.75);
   const drop = new Path2D(DROP);
-  ctx.lineJoin = "round"; ctx.lineWidth = 4; ctx.strokeStyle = "#fff"; ctx.stroke(drop);
   ctx.fillStyle = cssVar("--drop"); ctx.fill(drop);
-  ctx.lineWidth = 1.6; ctx.lineCap = "round"; ctx.stroke(new Path2D("M-4.2 -7.5A4.4 4.4 0 0 0 -1 -3.2"));
+  ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = 1.6; ctx.lineCap = "round"; ctx.stroke(new Path2D("M-4.2 -7.5A4.4 4.4 0 0 0 -1 -3.2"));
   ctx.restore();
 }
 
@@ -730,7 +798,7 @@ function runTrace(x, y) {
 function finishOverland(t, end) {
   const names = {ocean: "Runs straight into the ocean", burnaby: "Runs east into Burnaby", nodata: "Leaves the DEM's coverage", stuck: "Comes to rest in a hollow"};
   t.headline = names[end] || "Overland path";
-  t.eyebrow = ui.surfaceOnly ? "Surface flow only" : t.basin ? "Enters a pipe that ends in the data" : "Never enters a pipe";
+  t.eyebrow = ui.surfaceOnly ? "Overland flow only" : t.basin ? "Enters a pipe that ends in the data" : "Never enters a pipe";
   t.system = "surface";
   if (end === "ocean") {
     const p = t.path[t.path.length - 1].pts.slice(-1)[0];
@@ -813,7 +881,7 @@ function inactiveRoute() {
 }
 // One row per colour on the map, in the order the water first meets it.
 function keyRows() {
-  const r = activeRoute(), rows = [{cls: "drop", text: "Where the raindrop lands"}], runs = r ? trace.path.concat(r.runs) : trace.path;
+  const r = activeRoute(), rows = [{cls: "drop", text: "Where the rain lands"}], runs = r ? trace.path.concat(r.runs) : trace.path;
   for (const s of runs) {
     const same = rows.find(x => x.type === s.type);
     if (same) { same.len += s.len; continue; }
@@ -823,15 +891,15 @@ function keyRows() {
   const end = endPoint();
   let text = trace.endText;
   if (r) text = end.kind === "gap" ? "The sewer data ends here"
-    : overflowNow() ? "Overflow point: spills untreated into " + r.outlet.water
-    : "Iona Island treatment plant, then out to the Strait of Georgia";
+    : overflowNow() ? "Overflow into " + r.outlet.water + " (untreated)"
+    : "Iona Island treatment plant";
   rows.push({cls: end.kind === "treatment" ? "square" : "spot", color: end.color, text});
-  if (inactiveRoute()) rows.push({cls: "other", text: overflowNow() ? "Where it would go in light rain (to Iona)" : "Where it would go in heavy rain (overflow)"});
+  if (inactiveRoute()) rows.push({cls: "other", text: overflowNow() ? "Route in light rain (to Iona)" : "Route in heavy rain (overflow)"});
   return rows;
 }
 function renderResult() {
   const el = $("result"), key = $("key");
-  renderButtons(); key.innerHTML = ""; key.hidden = true;
+  renderButtons(); key.innerHTML = ""; key.hidden = true; $("legend").hidden = true;
   if (!trace) { el.innerHTML = ""; return; }
   if (trace.water) { el.innerHTML = `<div class="dest"><small>${trace.label || "You clicked"}</small>Open water</div><p class="note">${trace.label ? "This address is on a pier or over the water, so its rain is already at the ocean." : "Click on land to trace where its rain goes."}</p>`; return; }
   if (trace.nodata) { el.innerHTML = `<div class="dest"><small>${trace.label ? trace.label + ": no" : "No"} elevation data</small>Outside the DEM</div><p class="note">UBC and most of Pacific Spirit Park are shown on the map, but rain can't be traced there. They're outside the city, so its elevation and sewer data don't cover them.</p>`; return; }
@@ -840,20 +908,20 @@ function renderResult() {
   if (!runsOff()) {
     const Ia = scs(0, CN[ui.surface]).Ia, where = (ui.surface === "park" ? "In a " : "On a ") + SURF_NAME[ui.surface];
     el.innerHTML = html + (ui.rain === 0 ? `<div class="dest"><small>No rain</small>Nothing to trace</div>`
-      : `<div class="dest"><small>No runoff</small>${ui.surface === "hard" ? "Too little rain to run off" : "Soaks into the ground"}</div>`);
-    key.hidden = false;
-    key.innerHTML = `<p class="keyhead">Why there's no line on the map</p><p class="note" style="margin-top:4px">None of this rain reaches a sewer or the shore. ${where}, it takes more than ${Ia.toFixed(1)} mm in a day before water starts to run off.</p>`;
+      : `<div class="dest"><small>No runoff</small>${ui.surface === "hard" ? "Too little rain to run off" : "Soaks into the ground"}</div>`)
+      + `<p class="keyhead" style="margin-top:10px">Why there's no line on the map</p><p class="note" style="margin-top:4px">None of this rain reaches a sewer or the shore. ${where}, it takes more than ${Ia.toFixed(1)} mm in a day before water starts to run off.</p>`;
     return;
   }
   const head = trace.split ? ["Enters a combined sewer", wet ? "Overflows into " + wetName() : "Goes to Iona Island for treatment"] : [trace.eyebrow, trace.headline];
   el.innerHTML = html + `<div class="dest"><small>${head[0]}</small>${head[1]}</div>`;
+  // the key to the route's colours sits on the map itself (D32)
+  let lg = "";
+  for (const k of keyRows()) lg += k.cls === "drop" ? `<li><svg width="10" height="15" viewBox="-9 -26 18 27" style="justify-self:center" aria-hidden="true"><path d="${DROP}" fill="var(--drop)"/></svg><span>${k.text}</span><span></span></li>` : `<li><span class="sw ${k.cls}"${k.color ? ` style="background:var(${k.color})"` : ""}></span><span>${k.text}</span><span class="d">${k.len != null ? fmtLen(k.len) : ""}</span></li>`;
+  $("legendList").innerHTML = lg; $("legend").hidden = false;
   html = "";
-  html += `<p class="keyhead">What the colours on the map mean</p><ol class="steps">`;
-  for (const k of keyRows()) html += k.cls === "drop" ? `<li><svg width="14" height="22" viewBox="-9 -26 18 27" style="justify-self:center" aria-hidden="true"><path d="${DROP}" fill="var(--drop)"/></svg><span>${k.text}</span><span></span></li>` : `<li><span class="sw ${k.cls}"${k.color ? ` style="background:var(${k.color})"` : ""}></span><span>${k.text}</span><span class="d">${k.len != null ? fmtLen(k.len) : ""}</span></li>`;
-  html += `</ol>`;
   if (trace.split && wet && trace.split.wet.outlet && trace.split.wet.outlet.kind === "cso_model") html += `<p class="note">The overflow point is modelled: it's where this combined system comes closest to the shore, not a surveyed outfall.</p>`;
   for (const f of trace.flags) html += `<p class="flag">${f}</p>`;
-  key.innerHTML = html; key.hidden = false;
+  key.innerHTML = html; key.hidden = !html;
 }
 const wetName = () => trace.split.wet.outlet ? trace.split.wet.outlet.water : "the ocean";
 // The pressed button describes the slider's current amount; the other describes what pressing it would do.
@@ -886,7 +954,7 @@ function renderTypical() {
     + `<div style="font-size:12px;color:var(--muted)">Vancouver airport, Environment Canada, 2014 to 2025</div>`;
 }
 function renderRain() {
-  $("rainOut").textContent = ui.rain + " mm"; $("rain").value = ui.rain; renderTypical();
+  $("rainOut").textContent = ui.rain + " mm"; $("rain").value = ui.rain; $("rain").style.setProperty("--fill", `calc(8px + (100% - 16px) * ${ui.rain / 80})`); renderTypical();
   const {Ia, Q} = scs(ui.rain, CN[ui.surface]);
   const litres = Q * PATCH_M2;
   const wet = overflowNow();
@@ -968,14 +1036,13 @@ $("surface").addEventListener("click", e => {
   if (trace && trace.park) $("surfNote").innerHTML = `This spot is in <b>${trace.park}</b>; you chose the surface yourself.`;
   renderAll();
 });
-$("surfaceOnly").addEventListener("change", e => {
-  ui.surfaceOnly = e.target.checked;
+$("surfaceOnly").addEventListener("click", e => {
+  ui.surfaceOnly = !ui.surfaceOnly; e.currentTarget.setAttribute("aria-pressed", ui.surfaceOnly);
   if (trace && trace.start) { const l = trace.label; const pk = trace.park; trace = runTrace(trace.start[0], trace.start[1]); trace.label = l; trace.park = pk; }
   renderAll();
 });
-const ly = {lyPark: "park", lyStorm: "storm", lyComb: "comb", lySan: "san", lyBasin: "basin", lyOut: "out", lyCso: "cso"};
+const ly = {lyStorm: "storm", lyComb: "comb", lySan: "san", lyOut: "out", lyCso: "cso"};
 for (const [id, key] of Object.entries(ly)) $(id).addEventListener("change", e => { layers[key] = e.target.checked; draw(); });
-$("lySat").addEventListener("change", e => { layers.sat = e.target.checked; buildRelief(); draw(); });
 const themeChange = () => { if (relief) { buildRelief(); renderAll(); } };
 window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", themeChange);
 new MutationObserver(themeChange).observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
@@ -1098,6 +1165,8 @@ $("addrForm").addEventListener("submit", async e => {
 });
 
 // ---------- start ----------
+document.fonts.ready.then(draw);
+if (matchMedia("(max-width:520px)").matches) $("legend").open = false;   // on phones the key starts folded so it doesn't cover the map     // redraw map labels once the web font arrives
 load().then(() => {
   $("loading").hidden = true;
   // example trace so the page opens in a working state: Main St & 10th Ave, Mount Pleasant

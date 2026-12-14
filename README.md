@@ -39,7 +39,7 @@ From the City of Vancouver Open Data portal, saved in the parent folder `472 Lab
 | Sewer manholes | Inspected; cover elevations only, not used |
 | Shoreline 2002 | Used to separate land from ocean |
 | Property addresses | 92,603 unique addresses, for the search box (primary addresses only) |
-| Parks (polygon representation) | 243 park boundaries (urban plazas left out); sets the surface to park automatically |
+| Parks (polygon representation) | 243 park boundaries (urban plazas left out); not drawn, used only to set the surface to park automatically |
 | Daily precipitation, Vancouver Intl Airport | Environment and Climate Change Canada, 2014–2025; not from the City portal. Used for typical rainy-season amounts |
 | Sentinel-2 satellite image, 31 May 2026 | 10 m pixels, map background only. Contains modified Copernicus Sentinel data 2026 |
 
