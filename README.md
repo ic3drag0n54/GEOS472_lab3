@@ -6,7 +6,18 @@ Code and records: https://github.com/ic3drag0n54/GEOS472_lab3
 
 Enter an address or click anywhere in the City of Vancouver to see where its rainwater goes. The water flows downhill over the ground (from a LiDAR DEM) to a catch basin, through the city's storm, sanitary and combined sewers, and out to False Creek, English Bay, Burrard Inlet or the Fraser River. If it ends up in a combined sewer, the map shows both possible fates: the Iona Island treatment plant in dry weather, or an untreated combined sewer overflow (CSO) in heavy rain. A rain and pollution panel estimates how much rain a spot needs before it produces runoff, how much water and pollution leaves a 100 m² patch, and whether the storm triggers an overflow.
 
-## Running it
+## Use of the LLM
+Using Claude Pro for this project was incredibly eye opening to the power and ability that modern LLM's have. Claude was able to create this map with (fairly) minimal input on things. The raindrop trace code was completed in one prompt after I uploaded a DEM, sewer trunk and main network data, manholes, shoreline data and Claude pretty much handled it all from there. That was the largest prompt, and after it completed the network, I mostly just offered styling suggestions (ex. adding a searchable address bar, changing colors and fonts, moving information around on the legend). Claude created the map in maybe 15 minutes. It was actually somewhat mind-blowing to see how fast it created things, especially the hydrologic network shaping. 
+
+Claude used the DEM and the existing sewer network to a. link the network together as the sewers are displayed in small pieces on the dataset, b. create a flow model of the direction of flow based on the DEM, c. connect this to existing outflow locations and estimate locations of other outflows that are hidden on the Vancouver website. Then, tracking on the map was used with the DEM, sewer intake (manholes and grate) locations, and the hydrologic network to analyze where a click on the map would flow. Claude also ran into errors (outlined below) with its hydrologic network analysis and how it fixed them. I am not sure that I would've caught the problems, or known how to fix them. 
+
+However, the website it came up with was OK but the styling, overall information and presentation of information had much to be desired. The back end works well, and Claude is definitely good at site building (at least to the layman) and analysis, but design elements seem to be better when completed by a person. One of the things that I had to change many times was the order of items on the page. I would ask Claude to insert something and the order/layout of items wouldn't make sense. It definitely required some human input to make sure that the information presented was readable and understandable. It also wanted to put everything in the right side bar, and also didn't label things like the outflow locations, which I had to add in. 
+
+Overall however, AI is a very powerful tool for coding and analysis. Using it in tandem with human input allowed me to stretch the limits of my coding and site design, and was fun to work with. I don't know if I would use this map for actual sewer or hydrologic network planning, as there are places where the inputs seem to get funky, but overall it is pretty interesting and gives a fun and different look at the city. 
+
+
+
+## Running it (claude)
 
 ```bash
 cd "472 Lab 3/runoff_map"
@@ -84,20 +95,10 @@ runoff_map/
   scripts/export_chat.py   re-export a chat: uv run python scripts/export_chat.py <session-id>
 ```
 
----
-
-## Use of the LLM
-
-> **Terri: this section is yours to write.** The assignment asks for *your* thoughtful discussion, so the LLM hasn't written your reflections. Below is a factual record of what the LLM did, to draw on, followed by questions to work through. Replace this whole block with your own writing.
-
 ### What the LLM was and how it was used
 
 - **Model and tool:** Claude (Opus 5.5) in Claude Code, the VS Code extension. It could read files, run Python and shell commands on my computer, and write code. I approved its commands as it worked.
-- **Division of labour:** I chose the topic and the goal (click a point, see where its runoff reaches the ocean, with a pollution component), downloaded the data, decided to do all four phases, and required a decision log. The LLM designed the method, wrote all the code, ran and tested it, and kept the logs.
-
-### Where the LLM changed the project's direction
-
-- In its first reply it argued that a DEM-only trace would be misleading in Vancouver, because most runoff goes into catch basins and combined sewers. That led to the two-stage design and the CSO storyline (D1, D2).
+- **Division of labour:** I chose the topic and the goal (click a point, see where its runoff reaches the ocean, with a pollution component), downloaded the data, decided to do all four phases, and required a decision log. The LLM designed the method, wrote code, ran and tested it, and kept the logs.
 
 ### Where the LLM got things wrong and caught them
 
@@ -130,14 +131,3 @@ Each is logged with its reasoning in DECISIONS.md:
 
 - The 15 mm overflow threshold, the pollutant concentrations, the flow speeds and the routing penalty weights are judgment calls or generic values, flagged as provisional in D8, D13 and D16.
 - Treating every park as "Park or forest" (curve number 70), although many parks are mostly lawn (D30).
-
-### Questions to reflect on
-
-1. Which decisions in DECISIONS.md did you agree with, question or change? Fill in the *Student response* lines and discuss the most interesting ones here.
-2. Could you have caught the errors in D10–D12 yourself? What does that say about checking LLM output in GIS work?
-3. The LLM suggested rather than verified some facts (the Highbury Interceptor to Iona, CSO behaviour, pollutant values). Which did you check, and how?
-4. What did you learn about hydrology, sewer systems or GIS methods (D8 flow, depression filling, network routing) from reviewing its decisions?
-5. What could you not have built without it, and what did you still need to bring yourself (data, domain knowledge, judgment about what is realistic)?
-6. Would you trust this map for a real decision? What would you need to add first?
-7. In session 2 most changes came from your own feedback on the look and wording (D21, D22, D26). What did using the map show you that reading the code or the logs did not?
-8. The LLM picked data sources and default values you didn't ask for (D20, D24, D25, D27, D30). Which of those would you have chosen differently?
