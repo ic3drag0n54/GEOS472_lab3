@@ -3,6 +3,7 @@
 *GEOS 472, Lab 3. Terri Mackean*
 
 Code and records: https://github.com/ic3drag0n54/GEOS472_lab3
+Working Map: https://ic3drag0n54.github.io/GEOS472_lab3/
 
 Enter an address or click anywhere in the City of Vancouver to see where its rainwater goes. The water flows downhill over the ground (from a LiDAR DEM) to a catch basin, through the city's storm, sanitary and combined sewers, and out to False Creek, English Bay, Burrard Inlet or the Fraser River. If it ends up in a combined sewer, the map shows both possible fates: the Iona Island treatment plant in dry weather, or an untreated combined sewer overflow (CSO) in heavy rain. A rain and pollution panel estimates how much rain a spot needs before it produces runoff, how much water and pollution leaves a 100 m² patch, and whether the storm triggers an overflow.
 
