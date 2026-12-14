@@ -73,3 +73,5 @@ A chronological record of what Terri asked and what the LLM (Claude Opus 5.5 in 
     **LLM:** exported the chat to `docs/CHAT_TRANSCRIPT_session3.md`, updated CLAUDE.md and committed.
 12. **Terri:** asked for a thin cream outline on the water droplet.
     **LLM:** added a cream outline to the raindrop on the map and in the key (D39).
+13. **Terri:** asked why her Gmail was recorded, gave her GitHub noreply address, and published the repo with GitHub Desktop: https://github.com/ic3drag0n54/GEOS472_lab3
+    **LLM:** explained git's author stamp; rewrote the 3 commits and `pyproject.toml` to use the noreply address; added the repo link to the README and CLAUDE.md.
