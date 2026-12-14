@@ -1,7 +1,7 @@
 """Serve the map locally: uv run python scripts/serve.py  ->  http://localhost:8000
 
-web/index.html is written as a page fragment (the artifact host adds <!doctype html>,
-<head> etc. when it is published), so this server adds the same wrapper locally.
+web/index.html is a complete page (D40), so any static web host can serve the web/ folder as is.
+This server only adds a wrapper if index.html is ever a bare fragment again.
 """
 import http.server, functools, webbrowser
 from pathlib import Path
@@ -16,7 +16,10 @@ HEAD = ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
 class Handler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
         if self.path in ("/", "/index.html"):
-            body = (HEAD + (WEB / "index.html").read_text() + "</body></html>").encode()
+            page = (WEB / "index.html").read_text()
+            if not page.lstrip().lower().startswith("<!doctype"):   # old fragment form: add the wrapper
+                page = HEAD + page + "</body></html>"
+            body = page.encode()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))

@@ -75,3 +75,5 @@ A chronological record of what Terri asked and what the LLM (Claude Opus 5.5 in 
     **LLM:** added a cream outline to the raindrop on the map and in the key (D39).
 13. **Terri:** asked why her Gmail was recorded, gave her GitHub noreply address, and published the repo with GitHub Desktop: https://github.com/ic3drag0n54/GEOS472_lab3
     **LLM:** explained git's author stamp; rewrote the 3 commits and `pyproject.toml` to use the noreply address; added the repo link to the README and CLAUDE.md.
+14. **Terri:** is deploying a website and asked whether the map will work that way.
+    **LLM:** made index.html a complete page, tested it on a plain static server, added a GitHub Pages workflow for `web/` (D40).

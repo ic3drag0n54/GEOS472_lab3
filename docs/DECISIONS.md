@@ -662,3 +662,15 @@ Rough longitude/latitude rules assign each outfall to Fraser River (North Arm), 
 **Trade-offs.** The outline is barely visible on the tiny key icon, but it clearly separates the drop from dark or green satellite areas on the map.
 
 *Student response:*
+
+## D40: index.html becomes a complete web page, and the map deploys from `web/`
+
+**Context.** Terri is deploying the map as a website. `web/index.html` was a page fragment with no `<!DOCTYPE>`, `<head>` or viewport tag, because the claude.ai artifact host and `serve.py` added those. A normal web host serves the file as it is. Without the doctype the browser falls into "quirks mode", and without the viewport tag phones show a zoomed-out desktop page.
+
+**Decision.** `index.html` now carries its own `<!DOCTYPE html>`, `<head>` (charset, viewport, title, fonts) and `<body>`, with the same small base styles `serve.py` used to add. `serve.py` passes a complete page through unchanged. The whole site is the `web/` folder (index.html plus `data/`, about 14 MB). It uses relative paths, so it works from any address. For GitHub Pages, which can only publish a repo's root or `docs/` folder directly, a workflow (`.github/workflows/pages.yml`) publishes `web/` on every push.
+
+**Alternatives.** Copy `web/` into the repo root or `docs/` (duplicates 14 MB of data, and `docs/` already holds the records). Keep the fragment and add the wrapper at deploy time (two versions of the page to keep in sync).
+
+**Trade-offs.** Republishing as a claude.ai artifact still works, since that host accepts a full page. The Pages workflow needs a one-time switch in the repo settings (Source: GitHub Actions).
+
+*Student response:*
