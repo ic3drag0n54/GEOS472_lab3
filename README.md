@@ -19,7 +19,7 @@ Overall however, AI is a very powerful tool for coding and analysis. Using it in
 
 
 
-## Running it (claude)
+## Running it (claude instructions)
 
 ```bash
 cd "472 Lab 3/runoff_map"
@@ -99,7 +99,7 @@ runoff_map/
 
 ### What the LLM was and how it was used
 
-- **Model and tool:** Claude (Opus 5.5) in Claude Code, the VS Code extension. It could read files, run Python and shell commands on my computer, and write code. I approved its commands as it worked.
+- **Model and tool:** Claude Pro (Opus 5.5) in Claude Code, the VS Code extension. It could read files, run Python and shell commands on my computer, and write code. I approved its commands as it worked.
 - **Division of labour:** I chose the topic and the goal (click a point, see where its runoff reaches the ocean, with a pollution component), downloaded the data, decided to do all four phases, and required a decision log. The LLM designed the method, wrote code, ran and tested it, and kept the logs.
 
 ### Where the LLM got things wrong and caught them
